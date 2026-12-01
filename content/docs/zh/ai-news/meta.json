@@ -2,5 +2,10 @@
   "title": "近期 AI 大事",
   "icon": "Newspaper",
   "defaultOpen": true,
-  "pages": ["index", "ai-riemann-hypothesis"]
+  "pages": [
+    "index",
+    "ai-riemann-hypothesis",
+    "ai-rsa-1024",
+    "gemini-rsi-singularity"
+  ]
 }

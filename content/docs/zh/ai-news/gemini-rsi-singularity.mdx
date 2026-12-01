@@ -1,0 +1,198 @@
+---
+title: Google Gemini 频繁发布顶尖大模型，已实现 RSI？
+description: 从 Gemini 4 的密集发布、AlphaEvolve 和自动化 AI 研发讲起，解释递归自我改进（RSI）的技术含义，并判断奇点是否已经到来。
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+*进展更新于 2026 年 12 月 1 日*
+
+<Callout type="info" title="先给结论">
+  **Google 已经把 AI 放进了 AI 研发和基础设施优化的闭环，但公开证据还不足以证明 Google 已实现“完整 RSI”。** 更准确的说法是：受约束的自动化优化、AI 辅助 AI 研发和弱递归已经出现；一个模型完全自主地设计、训练、评估并部署自己的更强后继者，仍没有被公开证明。至于“奇点”，目前更像是进入了值得严肃监测的加速区间，而不是已经越过不可逆的临界点。
+</Callout>
+
+## 为什么大家会产生“Google 已经进入 RSI”的感觉？
+
+截至 2026 年 12 月 1 日，Google 的官方发布节奏确实很密集，而且不只是把同一个模型换个名字：
+
+- **2026 年 10 月 13 日：** [Gemini 4 Argon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/) 面向开发者、企业、科学家和消费者发布，定位是复杂、多步骤的深度工作。
+- **2026 年 10 月 28 日：** [Gemini 4 Carbon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/) 公布，重点转向更长时间跨度的代理任务、网络安全和高难度工程问题。Google 称它在 Argon 的基础上继续推进，并让模型在内部任务中持续运行数天。
+- **2026 年 11 月 10 日：** [Carbon 开始向开发者、企业、科学家和消费者开放](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)，并预览了将多个模型和验证器组织起来的 `/swarm` 工作流。
+- **2026 年 11 月 12 日：** [Gemini 4 Hydrogen](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/) 发布，定位是快速、低成本的执行模型，和 Argon、Carbon 组成多模型流水线。
+- **2026 年 11 月 18 日：** [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) 发布，强调在较快完成任务的同时维持前沿水平，覆盖软件工程、知识工作和科学工作流。
+
+这组时间线说明 Google 的**模型工程和产品化速度**很快，但还不能直接说明模型在自我改进。原因在于，这些发布并不是一个模型每隔几天“自发长成”下一代，而更像是一个研究组织同时推进了多个模型变体、推理预算、后训练方案、代理编排和安全评测。
+
+还有一个容易被忽略的细节：这些型号的目标并不完全相同。Argon 偏深度判断，Carbon 偏长时程和高难度任务，Hydrogen 偏快速执行，Neon 则试图在速度和前沿能力之间取平衡。因此，“连续出现四个顶尖模型”里，有一部分是**能力前沿推进**，另一部分是**产品线拆分和工作流优化**。Google 公布的榜单和分数也主要是 Google 对其评测的报告，不能把不同时间、不同设置、不同基准上的第一名简单拼成一条单调的“智能曲线”。
+
+## RSI 到底是什么？
+
+RSI 是 **Recursive Self-Improvement** 的缩写，中文通常译为“递归自我改进”。它不是“模型会反思”，也不是“模型能写代码”这么宽泛。
+
+这个思想至少可以追溯到 I. J. Good 1965 年关于“超智能机器”的讨论：如果一台足够聪明的机器能设计出比自己更聪明的机器，那么后继机器又能设计更好的机器，改进就可能形成正反馈，最终出现所谓的 **intelligence explosion（智能爆炸）**。Good 的原始论文可见 [《Speculations Concerning the First Ultraintelligent Machine》](https://doi.org/10.1016/S0065-2458(08)60418-0)。
+
+在今天更严格的用法里，可以把 RSI 写成一个闭环：
+
+```text
+当前系统 Mₜ
+   ↓ 设计实验、代码、数据、架构或训练方案
+候选改进 Δₜ
+   ↓ 自动训练、运行和评估
+后继系统 Mₜ₊₁
+   ↓ 继续提高“解决问题”和“设计下一代系统”的能力
+重复上述过程
+```
+
+关键不在于“改进发生了几次”，而在于：**当前系统是否在很大程度上负责设计和完成自己的后继者，并且后继者是否进一步提高了这条改进链的效率。**
+
+### 四个经常被混在一起的层次
+
+| 层次 | 典型行为 | 是否等于完整 RSI |
+| --- | --- | --- |
+| **自我修正** | 重新检查答案、重写代码、对同一问题多尝试几次 | 否。通常只改变当前任务的输出，不改变模型本身 |
+| **代理循环** | 模型写代码、运行测试、根据报错修改，再提交结果 | 否。它改进的是任务产物，不一定改进自己的权重或训练方法 |
+| **自动化 AI 研发** | 模型提出实验、生成训练代码、筛选数据、搜索架构或优化器，人类负责目标和关键审批 | 接近，但通常仍是“AI 辅助研发”或“弱递归” |
+| **完整 RSI** | 模型自主决定重要研发目标，设计并执行训练和评测，产出、部署更强后继者，并继续改进这套流程 | 这才是通常所说的强 RSI |
+
+Anthropic 在 2026 年的 [“When AI builds itself”](https://www.anthropic.com/institute/recursive-self-improvement) 中也采用了比较窄的标准：完整 RSI 是 AI **完全自主地设计和开发自己的后继系统**。Forecasting Research Institute 的 [综述](https://forecastingresearch.org/research/recursive-self-improvement) 进一步提醒，自动化 AI 研发、可持续加速、智能爆炸和 RSI 并不是同义词：AI 可以先接管一部分研发工作，却仍然受人类目标、算力、芯片和部署流程约束。
+
+## Google 已经实现了哪一部分？
+
+### AlphaEvolve：最接近“弱递归”的公开证据
+
+Google DeepMind 在 2025 年 5 月公开了 [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)。它把 Gemini 模型、自动评估器和进化式搜索组合起来：模型提出程序，评估器运行并打分，系统保留更有希望的方案，再把它们用于下一轮提示和搜索。
+
+这套机制的价值在于，程序有明确的、可自动验证的目标。只要能运行测试或计算评分，就可以让系统大规模探索人类不容易手写的算法。Google 公布的案例包括：
+
+- 改进数据中心调度，平均回收约 0.7% 的全球计算资源；
+- 提出经过验证的电路改写，并用于后续 TPU 设计；
+- 优化矩阵乘法、编译器、缓存策略和 AI 训练流程；
+- 在数学和科学问题中提出候选结构，再由自动验证或人类研究者确认。
+
+这里已经出现了一个重要反馈：**AI 生成的算法会反过来提高计算基础设施和 AI 训练的效率，效率提升又能支持更多 AI 实验。** 这可以称为“弱递归”或“AI 参与的技术进步加速”。
+
+但 AlphaEvolve 的闭环仍然有边界：人类预先定义问题、评价函数、可接受的修改范围和部署条件；系统主要搜索算法和代码，而不是自主决定“下一代基础模型应该追求什么”；它也没有公开展示从目标选择、数据准备、架构设计、训练、红队测试到生产部署的全流程自我接管。
+
+### Gemini 4：把 AI 研发的执行环节做得更自动化
+
+Gemini 4 系列把闭环又向前推进了一步。Google 表示，Carbon 可以在长时间跨度内完成复杂工程任务，并通过 `/swarm` 让不同模型扮演架构、协调、实现和审计角色；Hydrogen 则被设计成快速执行引擎，和更强的模型配合完成多模型工作流。
+
+这类系统的原理可以拆成四层：
+
+1. **规划器：** 把目标拆成代码、实验、检索、验证等子任务；
+2. **执行器：** 调用终端、代码仓库、浏览器、数据集和训练工具；
+3. **评估器：** 运行测试、基准、形式化验证或安全检查；
+4. **编排器：** 根据结果继续尝试、换模型、回滚或请求人类确认。
+
+相比“聊天机器人给出一段代码”，这已经是可持续运行的研发流水线。它能够显著提高人类工程师和研究员的产出，也可能让 AI 成为生产下一代 AI 的重要工具。
+
+然而，**“能执行研发流程”与“拥有研发目标”是两回事。** Google 公开材料中的表述仍是“研究人员和模型协同推进能力”，而不是模型独立决定研究方向、接管训练集群并部署自己的继任者。协同研发可以非常强，但在定义上仍不等于完整 RSI。
+
+## 为什么发布速度快，不等于发生了 RSI？
+
+一个模型实验室可以在没有 RSI 的情况下大幅提高发布速度，至少有六个原因：
+
+### 1. 同一基础能力可以被拆成多个产品变体
+
+更大的推理预算、蒸馏、量化、路由、不同后训练目标和不同工具权限，都可以产生面向不同场景的版本。Hydrogen 与 Carbon 的关系，就更像“速度—深度”的组合，而不是一个模型自主写出了自己的新权重。
+
+### 2. 训练、评测和发布本来就是并行的
+
+前一代模型发布时，下一代模型可能已经训练了数周或数月。公众看到的是密集的发布窗口，不是从 Argon 到 Carbon 的实时自我迭代过程。
+
+### 3. 推理时的额外计算会制造“更聪明”的体验
+
+让模型多思考、调用更多工具、运行更多验证器，能提高最终任务表现，但这往往只是把更多计算花在一次任务上。它不必然产生持久的权重变化，更不代表模型已经完成下一轮训练。
+
+### 4. 人类仍然负责最重要的选择
+
+数据能不能用、指标是否被“刷分”、哪个失败结果值得追查、风险能否接受、是否要上线，这些选择比“生成一段训练代码”更接近研究的核心。只要这些环节仍由人类决定，系统就更接近自动化 AI 研发，而不是完整 RSI。
+
+### 5. 算力、芯片和能源仍是外部输入
+
+即使模型可以提出更好的算法，训练更大模型仍需要 GPU/TPU、数据中心、电力、网络、数据和工程维护。若每一轮进步都依赖实验室额外投入，系统可能在加速，但还没有达到“无需增长外部输入也能自我维持加速”的强定义。
+
+### 6. “顶尖”是相对于基准和设置而言的
+
+模型排名受基准是否饱和、提示词、工具权限、思考级别、样本污染、评测者和价格影响。一个新模型在某个榜单第一，不等于它在所有领域都更智能，也不等于它已经具备修改自身的能力。
+
+## RSI 是否已经在 Google 实现？把答案拆成三句
+
+### 第一句：Google 已实现了“AI 帮助生产 AI”
+
+这点基本可以确认。AlphaEvolve 已用于优化 Google 的数据中心、硬件、编译器和 AI 训练基础设施；Gemini 4 也被用于长时程编码、验证和代理编排。AI 不再只是消费互联网产品里的回答器，而是开始成为 AI 工业体系的一部分。
+
+### 第二句：Google 很可能已经拥有“受约束的自动化 AI 研发”
+
+从公开案例看，AI 可以提出候选算法、生成代码、运行评测、修正方案，并在一些目标明确的问题上比人工搜索更快。这足以让 AI 成为研发环节的实质性生产力，也可能让模型的改进速度提高。
+
+但“很可能”不是“已证实”。公开材料没有完整披露：每一代模型到底有多少架构、数据和训练决策由模型独立完成；也没有给出在固定人力、固定算力和固定预算下，AI 是否能持续替代一个完整的前沿模型研发团队。
+
+### 第三句：没有公开证据证明“完整 RSI 已在 Google 闭环运行”
+
+截至本文更新日，没有足够公开证据证明 Gemini 已经可以在没有实质性人类监督的情况下：
+
+1. 自主选择下一代模型的研究目标；
+2. 自主设计架构、数据和训练计划；
+3. 自主调用和调度训练集群；
+4. 自主判断评测是否可信并修复指标漏洞；
+5. 自主完成安全测试、部署和回滚；
+6. 把新模型交回给自己，继续更高效地完成以上全部工作。
+
+所以最稳妥的判定是：**Google 已出现 AI 辅助 AI 研发和弱递归，但不能据公开资料宣布“Google 已实现完整 RSI”。**
+
+## 那么，奇点已经到来了吗？
+
+先把三个词分开：
+
+- **AGI：** 关于能力范围的判断，强调 AI 是否达到通用的人类水平；
+- **RSI：** 关于改进机制的判断，强调 AI 是否能自主制造更强的后继者；
+- **技术奇点：** 关于宏观结果的判断，通常指技术进步速度发生剧烈、难以预测甚至不可逆的跃迁。
+
+它们不是同一个事件。一个系统可以很强但不会改进自己；也可以自动化一部分 AI 研发，却因为算力、芯片、实验周期或安全管控而没有出现爆炸式增长。反过来，经济和技术增长也可能在没有“完整 RSI”的情况下加速。
+
+更有用的判断框架是看两个维度：
+
+| 维度 | 要问的问题 | 目前更像什么 |
+| --- | --- | --- |
+| **速度** | AI 能否让下一代 AI 更快出现？ | 已有明显迹象：代码生成、自动评测、算法搜索和基础设施优化都在加速研发 |
+| **广度** | 加速是否扩展到数据、算法、芯片、制造、能源和大多数科学领域？ | 仍然有限：公开案例很强，但多集中在软件、算法和可验证任务 |
+| **自主性** | 关键目标和决策是否由 AI 自己完成？ | 仍有明显人类参与，尤其是目标、资源、安全和上线决策 |
+| **可持续性** | 下一代是否提升了“改进自己的能力”，并在外部投入不同比例增加时继续加速？ | 尚未有公开、可复现的完整证据 |
+
+因此，今天更准确的描述不是“奇点已到”，而是：
+
+> **我们正在从“AI 被人类用于研发”进入“AI 参与并部分自动化 AI 研发”的阶段。真正的风险拐点，不是又发布了一个榜单第一的模型，而是 AI 是否开始独立决定并执行下一代 AI 的完整生产流程。**
+
+如果未来出现以下信号，才应该把“完整 RSI”当作现实而不是营销或推测：
+
+- 同一系统在不同实验中持续提出人类团队没有预先给出的有效改进；
+- 改进不仅发生在代码和算法，还发生在数据、架构、训练方法和评测体系；
+- 公开的替代性测试显示，AI 能在可比成本下完成大部分前沿 AI 研发；
+- 新一代系统的研发周期显著缩短，且不是单纯增加人力、算力或发布多个变体的结果；
+- 这一闭环可以被独立机构审计、复现，并确认没有人为挑选成功案例或隐藏关键步骤。
+
+## 最后的判断
+
+**Google 的 Gemini 进步很快，AlphaEvolve 和 Gemini 代理工作流也确实把 AI 放进了 AI 工业体系的内部。** 这是一种真实的反馈回路，足以让“AI 会不会加速 AI 进步”从哲学猜想变成工程和治理问题。
+
+但频繁发布强模型本身不是 RSI 的定义，更不是奇点的证明。当前最可靠的结论分三层：
+
+1. **事实层：** Google 正在密集发布不同目标的 Gemini 4 模型，并将 Gemini/AlphaEvolve 用于算法、基础设施、代码和科学任务；
+2. **机制层：** 已出现受约束的自动化搜索、评测、验证和研发加速，也就是弱递归或 AI 辅助 AI 研发；
+3. **判断层：** 没有公开证据证明 Google 已让 Gemini 完全自主地设计、训练和部署自己的更强后继者；因此不能据此宣布完整 RSI 或技术奇点已经到来。
+
+真正需要关注的，已经不是“AI 能不能写出一段代码”，而是：**谁设定目标，谁拥有算力，谁验证结果，谁批准部署，以及当系统开始改进自己的改进流程时，人类是否还看得懂、停得住。**
+
+## 参考资料
+
+- [Google DeepMind：AlphaEvolve（2025 年 5 月 14 日）](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)
+- [Google DeepMind：AlphaEvolve 一年后的影响（2026 年 5 月 7 日）](https://deepmind.google/blog/alphaevolve-impact/)
+- [Google：Gemini 4 Argon（2026 年 10 月 13 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/)
+- [Google：Gemini 4 Carbon（2026 年 10 月 28 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/)
+- [Google：Gemini 4 Carbon 开放使用（2026 年 11 月 10 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)
+- [Google：Gemini 4 Hydrogen（2026 年 11 月 12 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/)
+- [Google：Gemini 4 Neon（2026 年 11 月 18 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
+- [Anthropic：When AI builds itself](https://www.anthropic.com/institute/recursive-self-improvement)
+- [Forecasting Research Institute：How Close Is Recursive Self-Improvement?](https://forecastingresearch.org/research/recursive-self-improvement)
+- [I. J. Good：Speculations Concerning the First Ultraintelligent Machine](https://doi.org/10.1016/S0065-2458(08)60418-0)
