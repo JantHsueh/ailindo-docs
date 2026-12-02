@@ -15,7 +15,7 @@
 | `src/app/api/`、`src/app/` 下的文本和元数据路由                | 搜索、OpenAPI 请求代理和聊天接口；另外提供 `llms.txt`、原始 MDX、sitemap、robots 等路由。           |
 | `openapi/NewAPI.apifox.json`、`openapi/generated/`、`scripts/` | Apifox 输入、按端点生成的 OpenAPI JSON，以及文档生成、翻译、构建前更新日志和图片检查脚本。          |
 | `public/assets/`                                               | 文档和教程的静态资源。                                                                              |
-| `deploy/`、`.github/workflows/`                                | Docker standalone 镜像、Nginx / Certbot 及 GitHub Actions 发布和翻译流程。                          |
+| `deploy/`、`.github/workflows/`                                | Docker standalone 镜像、Nginx / Certbot 及 GitHub Actions 发布流程。                               |
 
 ## 修改与验证
 
@@ -27,7 +27,7 @@
 
 ## CI 与共享 Skill
 
-- [翻译 workflow](.github/workflows/translate.yml) 会在 `main` 收到符合路径条件的文档变更时运行，必要时创建翻译 PR；它不是生产部署。
+- 文档翻译在本地由 [translate-docs](.agents/skills/translate-docs/SKILL.md) 执行：Codex 用 `$translate-docs`，Claude Code 用 `/translate-docs`。不配置翻译 Actions Secrets，不自动创建翻译 PR。
 - [发布 workflow](.github/workflows/release.yml) 由 `workflow_dispatch` 或已发布的 GitHub Release 触发，不由普通 push 触发。它构建 Docker 镜像并通过 SSH 交给服务器上的 Compose 部署。
-- 发布时使用 [push-and-release](.agents/skills/push-and-release/SKILL.md)：Codex 用 `$push-and-release`，Claude Code 用 `/push-and-release`。只在用户明确授权时推送或部署。
+- 发布时使用 [push-and-release](.agents/skills/push-and-release/SKILL.md)：Codex 用 `$push-and-release`，Claude Code 用 `/push-and-release`。它先做本地翻译预检；直接从 GitHub 触发部署会绕过这一步，只应在已核对译文后使用。只在用户明确授权时推送或部署。
 - 本文件和 `.agents/skills/` 是共享内容的唯一来源。`CLAUDE.md` 导入本文件；`.claude/skills/` 下的入口只负责发现并加载同一份 Skill，不在两处维护流程。

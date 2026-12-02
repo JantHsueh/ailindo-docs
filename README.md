@@ -20,6 +20,12 @@ GitHub 会相对当前文章解析图片；站点构建时，现有 Fumadocs 图
 不要使用 GitHub 的 `blob` 页面地址作为图片 URL，也不要为此复制一份图片到仓库根目录。
 新增或移动教程后，运行 `bun run check:tutorial-images` 检查路径。
 
+## 文档翻译与发布
+
+使用 [translate-docs](.agents/skills/translate-docs/SKILL.md) 在本地将中文文档增量同步到英文和日文。
+[push-and-release](.agents/skills/push-and-release/SKILL.md) 每次发布前先执行翻译预检；
+译文随文档提交，GitHub Actions 只负责站点构建和部署，不自动翻译。
+
 ## Development
 
 Run the development server:

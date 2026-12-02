@@ -61,6 +61,8 @@ Change repository visibility 中选择 Public。不要在风险处理完之前�
 
 ## 本次改造
 
+> 以下为公开仓库时的改造记录。原翻译工作流现由[本地翻译 Skill](.agents/skills/translate-docs/SKILL.md)替代。
+
 - 发布工作流不再写死服务器地址，默认 `GITHUB_TOKEN` 权限限制为 `contents: read`；
   checkout 不持久化 Git 凭据。
 - Docker 构建使用 BuildKit secret mount 临时读取 token，不再将它写入 `ARG` / `ENV`。
