@@ -1,0 +1,48 @@
+---
+title: 'AI and the Riemann Hypothesis: What did Claude suggest and what did Lean verify?'
+description: Why prime counting matters, what Claude contributed, and how machine verification differs from the Millennium Prize review process.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+*Updated November 23, 2026*
+
+<Callout type="info" title="Want to see how Claude tackles a difficult problem?">
+  The [illustrated Claude Code setup guide](/en/docs/usage-tutorial/ailindo-chatgpt-claude) shows how you can try publicly available Claude models from the same family for free.
+</Callout>
+
+There are 25 primes up to 100 and 168 up to 1,000. Raise the limit tenfold or ten thousandfold and you can keep counting. The hard question is whether you can know **how far off an estimate will be** without counting each prime.
+
+In 1859, Riemann linked that question to a vertical line in the complex plane. On November 20, 2026, Anthropic mathematician Levent Alpöge [released a proof developed with Claude](https://alpo.ge/remark.pdf). Instead of publishing a conventional paper alongside it, he made the full argument available for machine checking in a Lean repository of roughly 17 million lines. The following day, [Lean FRO and the Mathlib Initiative issued a joint statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) confirming that both the formal statement and its proof had passed verification.
+
+## The Riemann hypothesis is about bounding the error
+
+Primes occur irregularly, sometimes close together and sometimes separated by long runs of composite numbers. Yet the count follows a stable trend over large ranges. **The prime number theorem describes the trend. The Riemann hypothesis concerns the size of the deviations from it.**
+
+In part of the complex plane, Riemann's zeta function ζ can be expressed as an infinite product over all primes. Conversely, the zeros of ζ, the inputs where the function equals zero, appear in formulas for the distribution of primes. Think of the zeros as waves superimposed on the trend. Together they govern how the count fluctuates. The farther right a zero is in the complex plane, the faster the corresponding fluctuation can grow as the counting limit rises.
+
+The [Riemann hypothesis](https://www.claymath.org/millennium/riemann-hypothesis/) states that **all nontrivial zeros of ζ have real part 1/2**. Once the well-understood trivial zeros are set aside, the rest should all lie on the vertical line at 1/2. This would bound the difference between the prime count and its estimate (the [logarithmic integral](https://dlmf.nist.gov/27.12.E7)) by a quantity on the order of the square root of the counting limit times its logarithm. It doesn't identify the next prime; it puts a tight bound on the overall error.
+
+Two reports are easy to confuse. [Anthropic's August 2026 result](https://www.anthropic.com/research/riemann-zeta) increased the known asymptotic lower bound on the proportion of nontrivial zeros on that line from 41.6% to 67.2%. That answered “at least how many?” The November proof addresses “are there any exceptions?”
+
+## Claude wasn't simply asked to prove the Riemann hypothesis
+
+In [Alpöge's account](https://alpo.ge/remark.pdf), he first found two ideas that could be combined in a simpler setting, then moved toward the original problem. The collaboration drew on the proof of the corresponding hypothesis over function fields, but the structures that proof used could not be carried over directly to the integers.
+
+They tried to imitate the key structure by chaining an operation called a *theta lift*. How long should the chain be? **Claude suggested the square root of the problem size.** Even without the details, the distinction matters: it was a concrete construction to develop and check, not just a plausible answer.
+
+The approach also covers the [generalized Riemann hypothesis for Dirichlet L-functions](https://github.com/leanprover-community/riemann-hypothesis). When you group primes by conditions such as leaving remainder 1 or 3 when divided by 4, you can ask how many primes belong to each group and how far off the estimate might be. The generalized version gives finer control of these errors.
+
+## What did Lean verify?
+
+Asking another chatbot to read through a proof is not formal verification. Checking even trillions of zeros cannot rule out a later counterexample. Lean instead checks that an argument expressed in formal language follows the logical rules, uses allowed premises, and proves the specified statement.
+
+The verification had two parts. **Was it the original problem?** The verifiers compared the conclusion in the code to Mathlib's existing definition of the Riemann hypothesis. **Was the derivation valid?** According to the [public verification record](https://math.mit.edu/~drew/grh/), both Lean's kernel and an independently implemented checker accepted the exported proof. The main theorems did not rely on any added axioms.
+
+That is more than the authors announcing a proof, but not the same as being awarded the Millennium Prize. On November 23, 2026, the [Clay Mathematics Institute website](https://www.claymath.org/millennium-problems/) still listed the problem as active. Under the [prize rules](https://www.claymath.org/millennium-problems/rules/), a solution must appear in a qualifying publication, at least two years must pass after publication, and the international mathematics community must accept it before it is considered for the award.
+
+## The next step is explaining why it works
+
+Verifying a proof and explaining its decisive steps to other mathematicians are different tasks. University of Waterloo mathematician Michael Rubinstein released a [draft exposition for mathematicians](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/). Some of its key arguments still refer to results in the Lean code rather than laying them out in full. The next questions are which steps admit shorter explanations and which constructions can help with other problems.
+
+The lasting point is not that an answer appeared in a chat window. **An AI-suggested research idea can lead to a proof that others can verify without having to trust the AI.**

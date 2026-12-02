@@ -1,0 +1,144 @@
+---
+title: 'Google keeps releasing top-tier Gemini models. Has it achieved RSI?'
+description: What Gemini 4, AlphaEvolve, and AI-assisted research tell us about recursive self-improvement and the technological singularity.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+*Updated December 1, 2026*
+
+<Callout type="info" title="The short answer">
+  **Google has put AI into feedback loops for AI research and infrastructure optimization, but public evidence does not establish full recursive self-improvement (RSI).** We have seen bounded optimization, AI-assisted research, and weak recursion. No public demonstration establishes that a model can independently design, train, evaluate, and deploy a stronger successor to itself. This is a period of acceleration worth watching, not evidence that the singularity has already arrived.
+</Callout>
+
+## Why does it feel as though Google has reached RSI?
+
+By December 1, 2026, Google had announced a series of models in rapid succession. These were not just different names for one product:
+
+- **October 13, 2026:** [Gemini 4 Argon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/) launched for developers, businesses, scientists, and consumers, targeting complex, multi-step work.
+- **October 28, 2026:** Google announced [Gemini 4 Carbon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/) for longer agent tasks, cybersecurity, and difficult engineering. It described Carbon as building on Argon and reported internal runs lasting days.
+- **November 10, 2026:** [Carbon became available](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/) to developers, businesses, scientists, and consumers, alongside a preview of `/swarm`, a workflow that coordinates models and validators.
+- **November 12, 2026:** [Gemini 4 Hydrogen](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/) launched as a fast, low-cost executor for pipelines alongside Argon and Carbon.
+- **November 18, 2026:** [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) launched with an emphasis on speed and frontier performance in software engineering, knowledge work, and science.
+
+This shows fast model engineering and product development, not a model spontaneously turning into its successor every few days. Teams can develop model variants, inference budgets, post-training recipes, orchestration, and safety evaluations in parallel. Argon emphasizes depth, Carbon duration and difficulty, Hydrogen speed, and Neon a balance of speed and capability. A release may move the frontier or serve a new workflow. Google's reported results across different benchmarks and settings cannot be stitched together into a single steadily rising intelligence curve.
+
+## What is RSI?
+
+**Recursive self-improvement** is narrower than checking an answer or writing code. In [his 1965 essay on the first ultraintelligent machine](https://doi.org/10.1016/S0065-2458(08), I. J. Good suggested that a sufficiently capable machine might design a more capable machine, which could then do the same, potentially creating an *intelligence explosion*.
+
+A stricter modern definition describes a loop:
+
+```text
+Current system Mₜ
+   ↓ designs experiments, code, data, architecture, or training plans
+Candidate improvement Δₜ
+   ↓ automatically trains, runs, and evaluates it
+Successor system Mₜ₊₁
+   ↓ becomes better at solving problems and designing the next system
+Repeat
+```
+
+What matters isn't the number of iterations. **Does the system do most of the work of building its own successor, and does the successor make that same improvement process more effective?**
+
+### Four levels that often get confused
+
+| Level | Typical behavior | Full RSI? |
+| --- | --- | --- |
+| **Self-correction** | Recheck an answer, rewrite code, or retry the same task | No. Changes output, not necessarily the model. |
+| **Agent loop** | Write code, test, fix errors, and deliver the result | No. Improves the product of the task, not necessarily weights or training. |
+| **Automated AI research** | Propose experiments, write training code, filter data, or search architectures and optimizers while people set goals and approve key decisions | Closer, but usually AI-assisted research or weak recursion. |
+| **Full RSI** | Set research objectives, train and evaluate a successor, deploy it, and keep improving the process autonomously | Yes, in the strong sense. |
+
+Anthropic's 2026 [*When AI builds itself*](https://www.anthropic.com/institute/recursive-self-improvement) uses the narrower standard of fully autonomous design and development of a successor. The [Forecasting Research Institute review](https://forecastingresearch.org/research/recursive-self-improvement) distinguishes automated research, sustained acceleration, intelligence explosion, and RSI. Automating a part of research need not remove constraints from human goals, compute, chips, or deployment.
+
+## What has Google demonstrated?
+
+### AlphaEvolve: public evidence of weak recursion
+
+Google DeepMind introduced [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) in May 2025. Gemini proposes programs; automated evaluators run and score them; evolutionary search keeps promising candidates for the next round. Well-defined objectives and automatic tests allow the system to explore algorithms that would be difficult to write or search exhaustively by hand.
+
+Google reported recovering about 0.7% of its global compute capacity through better data-center scheduling, validating a circuit rewrite used in later TPU design, improving matrix multiplication, compilers, caches and training, and proposing candidate structures for mathematical and scientific problems. Candidates can be checked automatically or by researchers.
+
+This is a feedback loop: AI-generated algorithms improve infrastructure and training, freeing capacity for further AI experiments. But people still choose the problem, scoring function, allowed modifications, and conditions for deployment. Searching code for an objective is not the same as owning the entire lifecycle of a frontier model, from goals and data to red-teaming and release.
+
+### Gemini 4: automating the execution of research
+
+Google describes Carbon tackling long engineering tasks and `/swarm` using different models for architecture, coordination, implementation, and review. Hydrogen is designed to execute quickly alongside stronger models. A workflow can have four layers:
+
+1. **Planner:** Break the goal into coding, experiments, retrieval, and verification.
+2. **Executor:** Use the terminal, repositories, browser, datasets, and training tools.
+3. **Evaluator:** Run tests, benchmarks, formal verification, or safety checks.
+4. **Orchestrator:** Decide whether to iterate, switch models, roll back, or ask for approval.
+
+This can raise researchers' output and help build future models. **Executing the research workflow and controlling its objectives are different things.** Google's public descriptions emphasize collaboration, not independent control of research direction, training clusters, and deployment.
+
+## Why fast releases are not proof of RSI
+
+### 1. One base capability can support several variants
+
+Inference budgets, distillation, quantization, routing, post-training goals, and tool permissions yield variants for different workloads. Hydrogen and Carbon complement each other in speed and depth; that does not show one wrote the other's weights.
+
+### 2. Training, evaluation, and launch overlap
+
+The next model may have been in training for weeks or months by the previous launch. A clustered release schedule is not a record of real-time self-improvement.
+
+### 3. More inference compute can improve task results
+
+More reasoning, tools, and validators can improve one task without persistently changing weights or starting another training cycle.
+
+### 4. People still make the key decisions
+
+Data eligibility, metric gaming, failures worth investigating, acceptable risks, and approval to launch are research decisions, not just implementation. Human ownership of those decisions indicates automated research rather than full RSI.
+
+### 5. Compute, chips, and energy are external inputs
+
+Better algorithms still need GPUs or TPUs, power, networking, data centers, data, and maintenance. Acceleration from ever larger external inputs does not establish self-sustaining acceleration.
+
+### 6. Leadership depends on the benchmark and setup
+
+Saturation, prompts, tools, reasoning settings, contamination, judges, and price affect rankings. Leading one benchmark proves neither universal superiority nor the ability to modify oneself.
+
+## Has Google achieved RSI? Three separate claims
+
+### 1. Google is using AI to build AI
+
+AlphaEvolve has been used for data centers, hardware, compilers, and training infrastructure. Gemini 4 supports long-running coding, verification, and workflow coordination.
+
+### 2. Bounded research automation looks likely
+
+Public examples show AI proposing algorithms, writing code, evaluating and revising candidates, sometimes faster than human search. They don't show how much architecture, data, or training each model chose independently, or whether a model can replace an entire frontier lab at fixed staffing, compute, and budget.
+
+### 3. Full RSI is not established by public evidence
+
+As of this update, there is no sufficient public evidence that Gemini, without substantial human supervision, can choose the next model's goals, design its architecture, data and training, schedule the cluster, validate evaluations and address loopholes, carry out safety testing, deployment and rollback, and pass the whole process to a successor that does it more effectively.
+
+## Has the singularity arrived?
+
+**AGI** is about breadth of capability and general human-level performance. **RSI** is a mechanism for autonomously building stronger successors. **The technological singularity** is a proposed outcome: a steep, hard-to-predict, possibly irreversible change in the rate of progress. A strong system need not improve itself; parts of research can be automated without explosive growth; economic and technical growth can also accelerate without full RSI.
+
+| Dimension | Question | Current evidence |
+| --- | --- | --- |
+| **Speed** | Does AI help produce the next model sooner? | Code generation, evaluation, search, and infrastructure optimization already help. |
+| **Breadth** | Does the gain reach data, algorithms, chips, manufacturing, energy, and science? | Strong examples are mostly software, algorithms, and verifiable tasks. |
+| **Autonomy** | Who sets goals and makes the key decisions? | People still direct goals, resources, safety, and release. |
+| **Sustainability** | Does each generation improve the process without a proportional rise in inputs? | No complete, publicly reproducible demonstration yet. |
+
+Evidence to look for: repeated useful discoveries not supplied by human teams; improvements spanning data, architecture, training, and evaluation rather than code alone; comparable-cost tests showing AI can replace most frontier research work; shorter development cycles not explained by extra staffing, compute, or release variants; and independent audits and reproduction that rule out cherry-picking or hidden manual steps.
+
+## Final assessment
+
+Google's rapid Gemini progress and its AlphaEvolve and agent workflows show real feedback inside AI development: bounded search, evaluation, validation, and research acceleration. They do not show that Gemini can autonomously design, train, and deploy a stronger successor, or that a singularity has arrived. The governance questions are who sets goals, controls compute, verifies outputs, and approves deployment, and whether people can still understand and stop the process as it becomes more autonomous.
+
+## References
+
+- [Google DeepMind: AlphaEvolve (May 14, 2025)](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)
+- [Google DeepMind: AlphaEvolve's impact one year on (May 7, 2026)](https://deepmind.google/blog/alphaevolve-impact/)
+- [Google: Gemini 4 Argon (October 13, 2026)](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/)
+- [Google: Gemini 4 Carbon (October 28, 2026)](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/)
+- [Google: Carbon availability (November 10, 2026)](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)
+- [Google: Gemini 4 Hydrogen (November 12, 2026)](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/)
+- [Google: Gemini 4 Neon (November 18, 2026)](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
+- [Anthropic: When AI builds itself](https://www.anthropic.com/institute/recursive-self-improvement)
+- [Forecasting Research Institute: How Close Is Recursive Self-Improvement?](https://forecastingresearch.org/research/recursive-self-improvement)
+- [I. J. Good: Speculations Concerning the First Ultraintelligent Machine](https://doi.org/10.1016/S0065-2458(08)

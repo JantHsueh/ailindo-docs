@@ -1,0 +1,78 @@
+---
+title: AI Lingdong Quickstart
+description: Create an account, get an API key, set up Claude Code, Codex, Trae, or WorkBuddy, and top up your balance.
+---
+
+This guide takes you from signing up and getting an API key to configuring common AI tools and funding your account so you can use models such as Opus, GPT, DeepSeek, and GLM.
+
+## Step 1: Register and sign in
+
+1. Open the [registration page](https://ailindo.com/register).
+
+![The Register button](../../../../public/assets/ailindo-guide/register-button.png)
+
+2. Fill in the form. You'll be signed in automatically after registering.
+
+![The registration form](../../../../public/assets/ailindo-guide/register-form.png)
+
+## Step 2: Get an API key
+
+An API key gives you access to AI models. Store it securely.
+
+1. In the console, open **API Key Management** and click **Add API Key**.
+
+![Adding an API key](../../../../public/assets/ailindo-guide/apikey-add.png)
+
+2. Enter an API name, expiration date, and quantity as needed. Leave the other options at their defaults and click **Submit**.
+
+![Completing the API key form](../../../../public/assets/ailindo-guide/apikey-form.png)
+
+3. Copy the key (it looks like `sk-xxxxxxxxxxxxxxxx`) and save it somewhere secure. It will not be shown again after you close the page.
+
+![A newly created API key](../../../../public/assets/ailindo-guide/apikey-created.png)
+
+<Callout type="warn" title="Keep your key safe">
+  Never share your API key; someone else could use it. If you prefer not to create a key manually, the AI Lingdong desktop app can generate one for you automatically.
+</Callout>
+
+import { Card, Cards } from 'fumadocs-ui/components/card';
+
+## Step 3: Set up your AI tools
+
+### Automatic setup with the AI Lingdong app (recommended)
+
+The app installs and configures popular AI tools in one click. See the [desktop app guide](/en/docs/usage-tutorial/ailindo) for details.
+
+- **Ready to use on installation:** No command-line or environment setup.
+- **Automatic configuration:** Install tools without entering settings manually.
+- **Graphical interface:** Complete the whole process with clicks.
+- **One-click switching:** Change tools without touching configuration files.
+
+For manual setup, see the following guides:
+
+<Cards>
+  <Card title="Configure Claude Code" description="Install Node.js and configure and test Claude Code on macOS or Windows." href="/en/docs/usage-tutorial/ailindo-claude-code" />
+  <Card title="Configure Codex" description="Edit config.toml, restart Codex, and test the configuration on macOS or Windows." href="/en/docs/usage-tutorial/ailindo-codex" />
+  <Card title="Configure Trae" description="Add a custom model, enter the endpoint and key, then start a chat." href="/en/docs/usage-tutorial/ailindo-trae" />
+  <Card title="Configure WorkBuddy" description="Add a custom model, enter the endpoint and key, then start a chat." href="/en/docs/usage-tutorial/ailindo-workbuddy" />
+</Cards>
+
+### Alternative: Chat on the AI Lingdong website
+
+1. Sign in, then choose **Console → Playground** from the top navigation.
+2. Select a model in the bottom right of the input box.
+3. Enter a question to start chatting.
+
+![The playground](../../../../public/assets/ailindo-guide/playground.png)
+
+## Step 4: Top up and choose a plan
+
+Top up your balance to use the tools after setup. **New users get 20% off their first top-up; larger bundles cost less per unit.**
+
+Open the [top-up page](https://ailindo.com/console/topup).
+
+![Top-up bundles](../../../../public/assets/ailindo-guide/recharge-plans.png)
+
+After topping up, go to **Console → Wallet Management → Account Balance** to check the new balance.
+
+![The account balance](../../../../public/assets/ailindo-guide/account-balance.png)

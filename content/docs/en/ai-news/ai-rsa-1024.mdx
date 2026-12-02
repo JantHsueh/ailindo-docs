@@ -1,0 +1,143 @@
+---
+title: 'Did AI break RSA? What the 1,024-bit results mean for internet security'
+description: What two Google DeepMind studies achieved on 1,024-bit RSA, what they did not establish, and how to plan for cheaper computation.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+*Updated December 1, 2026*
+
+<Callout type="warn" title="This was not a break of RSA-2048">
+  As of December 1, 2026, public research had not demonstrated practical factorization of RSA-2048 or published a reproducibly recovered RSA-2048 private key. Google DeepMind's November 6 work concerns obsolete **1,024-bit RSA** and separates signature forgery under particular assumptions from a theoretical improvement to factoring a batch of same-size moduli.
+</Callout>
+
+When you see “AI broke RSA,” ask four questions: Which key and interface? What did the researchers need access to? Which numbers are measured and which are theoretical? Does the result extend to today's larger keys? RSA did not suddenly fail in November 2026, but older keys have less margin than before.
+
+## 1. What was broken, and what is affected?
+
+### A key is a set of parameters, not a password
+
+The RSA public modulus is:
+
+```text
+N = p × q
+```
+
+`p` and `q` are large primes. The public key includes `N` and an exponent; the private key depends on secret information such as the factors. Factoring `N` can recover a key, but forging one signature need not recover it. “Breaking RSA” might mean factoring a modulus, obtaining a signature or plaintext in a particular interface and format, or exploiting problems in a device, padding, randomness, or protocol. The papers address limited instances of the first two, not key recovery from an arbitrary website's RSA-2048 public key.
+
+### First result: lower cost for a 1,024-bit signature forgery computation
+
+[Modular Roots from a Restricted Oracle: Faster Affine Roots and a 1024-bit Computation](https://storage.googleapis.com/deepmind-media/papers/Faster_Affine_Root_and_a_1024bit%20Computation.pdf) studies a restricted signing oracle. Its assumptions include access to a device holding the private key, roughly four billion queries on partially controlled inputs before the target is known, and raw RSA results from the device. This is very different from having only a public key. When the device hashes and encodes messages internally, the oracle models may not apply.
+
+- The researchers used AI agents to rerun a known 1,024-bit signing computation with the same algorithm, construction, and bounds. It took **391 CPU core-years**, versus about 1,380 previously, a reduction by roughly a factor of 3.5.
+- For one restricted input model involving a 32-byte digest, the paper estimates a **1,600-fold theoretical improvement**. It did not run the full computation demonstrating that speedup, much less measure it against deployed devices.
+
+### Second result: batch factorization of 1,024-bit moduli
+
+[Fan Factories: Multiple Number Fields in Factorization Factories and Batch NFS](https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf) asks whether work can be shared when factoring many moduli of the same size. It assigns different targets to number-field structures while sharing some expensive precomputation. In the paper's asymptotic model at 1,024 bits, after initial work comparable to factoring one target, each additional target would cost about `1/58` of a separate GNFS factorization, about 30 times less than the earlier MNFS method.
+
+Three qualifications matter: this doesn't improve a single-target factorization; the method had not been implemented; and the precomputed table could be on the order of `2^75`, a major storage and engineering barrier. The implication is about the economics of fleets of obsolete keys, not an observed mass recovery of keys.
+
+### Where to look for legacy keys
+
+Inventory old SSH keys (especially unattended automation), DKIM keys, internal CAs, old TLS and device certificates, embedded devices, HSMs and firmware signers, and fleets of similar-size keys. Exposed raw signing interfaces deserve particular attention. RFC 8301 permits a minimum of 1,024 bits for DKIM but recommends at least 2,048. Both papers state that their results do not threaten current RSA systems using 2,048 bits or more. That is not a permanent guarantee.
+
+## 2. Why was this hard before?
+
+### Factoring is hard even when the public key is known
+
+It is fine for `N` to be public. The difficulty is recovering its two large prime factors within realistic resource limits. The general number field sieve (GNFS) is not brute force. It uses algebraic relations to find smooth numbers and solve a large sparse linear system. Its complexity is described in subexponential notation:
+
+```text
+L_N[1/3, c]
+```
+
+This is better than exponential but not polynomial. Doubling the bit length does not merely double the cost: sieving, relation collection, linear algebra, and storage all grow sharply.
+
+### Engineering matters as much as the mathematics
+
+Factoring at this scale takes specialists, reliable indexing and data handling, substantial CPU, RAM, storage, and network capacity, and independent verification. A single bad relation or overflow can invalidate months of work. One agent in the reported experiment designed and checked stages; another implemented them, managed experiments, and fixed bugs. The paper reports about 33,500 lines of code, 336 distributed runs, peak use of roughly 300,000 CPU cores and 16 GPUs, and roughly 20 messages from human researchers, mainly approvals. A wrong root from a 32-bit index overflow was caught and corrected.
+
+AI shortened the engineering cycle for a known technique. It did not discover a trivial formula for breaking RSA.
+
+### The interface is part of the security boundary
+
+Two systems using the same key size may expose different risks. A device that hashes and encodes internally differs from one that accepts raw caller-controlled inputs and returns RSA results. The study assumes a particular, heavily accessible interface, not an arbitrary signature API. Key size alone doesn't describe that boundary.
+
+## 3. What does this mean for the internet?
+
+### Old trust chains become weaker; modern HTTPS has not collapsed
+
+RSA often authenticates websites, software and firmware packages, email domains, and SSH identities. A compromised key or vulnerable signing interface could mean forged updates, services, email, or certificate-based identities. Historical traffic is at greater risk in legacy protocols without forward secrecy. Modern TLS generally uses larger RSA keys or elliptic-curve signatures, and TLS 1.3 supports forward-secret ephemeral exchanges. The studies do not demonstrate a break of these configurations.
+
+### Batching changes the economics
+
+One old key may not justify its own expensive computation. With thousands of similar keys, a single upfront computation might lower the cost per later target:
+
+```text
+Expensive shared precomputation
+        ↓
+Multiple same-size targets share sieving work
+        ↓
+Lower marginal cost per additional target
+```
+
+Cloud providers, mail operators, internal CAs, and IoT manufacturers should assess fleets of keys, not just each key in isolation.
+
+### The security margin can erode faster
+
+New algorithms reduce the mathematical work; agents reduce research and engineering costs; specialized hardware and cloud resources lower computing costs or increase supply; shared precomputation reduces incremental cost; and open tools can spread improvements. A formerly unaffordable computation may become affordable to a few organizations, then to many more, without a single dramatic breakthrough.
+
+### Avoid both complacency and panic
+
+Operators of legacy 1,024-bit keys should not dismiss this as pure theory. Operators of modern systems should not replace keys chaotically based on a headline. Prioritize key size, protocol, interface exposure, and value to the business.
+
+## 4. How to defend beyond increasing key sizes
+
+### Inventory keys now
+
+Inventory certificates, SSH, DKIM, internal CAs, HSMs, firmware signers, and device identities. Record bit lengths, algorithms, and access to raw signing. Flag 1,024-bit, duplicate, and never-rotated keys. Distinguish arbitrary-input signing from internal hash-and-encode signing. Assign owners, replacement windows, rollback plans, and revocation procedures. Check SSH public keys with `ssh-keygen -l -f`, TLS certificates with `openssl s_client` followed by a check of `Public-Key`, and DKIM bit lengths from the public `p=` record in DNS.
+
+### Retire 1,024-bit keys first
+
+1. Stop generating them.
+2. Upgrade SSH, DKIM, internal certificates, and device keys to at least 2,048 bits where RSA is needed.
+3. Use standards such as Ed25519 or ECDSA where supported.
+4. Prefer RSA-PSS for RSA signatures instead of expanding legacy PKCS#1 v1.5 support.
+5. For new protocols use TLS 1.3 and ephemeral key exchange with forward secrecy where applicable.
+6. Revoke old certificates, remove old authorized SSH keys, and clean up old private keys in backups as appropriate after rotation.
+
+NIST SP 800-131A does not approve 1,024-bit RSA for new signatures. RFC 8301 recommends at least 2,048 bits for DKIM. Migrate because the margin is too small, not because every old key has already been recovered.
+
+### Keep signing services from acting as raw oracles
+
+Hash and encode messages inside the HSM. Disable external raw RSA operations. Rate-limit by tenant, source, and time window. Log request digests, callers, purposes, and abnormal volumes. Separate keys by use; keep unused signing keys offline; and require human or multi-party approval for unavoidable legacy interfaces. The point is to deny the input control and query scale assumed in the paper.
+
+### Build in cryptographic agility for post-quantum migration
+
+Shor's algorithm on future quantum computers could threaten both RSA and elliptic curves. Retire 1,024-bit RSA now and use modern signatures and forward secrecy where possible. Evaluate standardized post-quantum algorithms such as ML-KEM and ML-DSA. For long-lived systems, consider hybrid key exchange and replaceable algorithm identifiers rather than hard-coding algorithms, key lengths, and certificate formats into application logic. Reassess costs, hardware, and standards periodically.
+
+### Think in terms of workload, access, and value
+
+A practical margin depends on several factors:
+
+```text
+Work required, cost per unit, and time available
+  + access the interface grants
+  weighed against the value of the target
+```
+
+Algorithms, AI-assisted engineering, GPUs, cloud capacity, shared work, and overexposed APIs can shift those terms. Combine strong parameters, different mathematical assumptions, forward secrecy, constrained interfaces, periodic reassessment, and timely rotation. No single key length is safe forever.
+
+## What actually changed?
+
+As of December 1, 2026: **there was no public evidence of an RSA-2048 break; AI-assisted research and large-scale computing had narrowed the margin for 1,024-bit RSA; and security teams should migrate before the cost falls further.** Security changes with mathematics, software, hardware, protocols, and time.
+
+## References
+
+- [Google DeepMind: Modular Roots from a Restricted Oracle](https://storage.googleapis.com/deepmind-media/papers/Faster_Affine_Root_and_a_1024bit%20Computation.pdf)
+- [Google DeepMind: Fan Factories](https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf)
+- [Shea, Haller, Suhl, Heninger, and Thomé: Forging 1024-bit RSA signatures in nearly SNFS time](https://eprint.iacr.org/2026/2131)
+- [NIST SP 800-131A Rev. 2: Transitioning the Use of Cryptographic Algorithms and Key Lengths](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final)
+- [RFC 8301: Cryptographic Algorithm and Key Usage Update to DKIM](https://www.rfc-editor.org/rfc/rfc8301.html)
+- [RFC 8017: PKCS #1 v2.2: RSA Cryptography Specifications](https://www.rfc-editor.org/rfc/rfc8017)

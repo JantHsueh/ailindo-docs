@@ -1,6 +1,19 @@
 {
-  "title": "Usage Tutorial",
+  "title": "Usage Tutorials",
   "icon": "BookOpen",
   "defaultOpen": true,
-  "pages": ["index"]
+  "pages": [
+    "index",
+    "ailindo-guide",
+    "ailindo",
+    "ailindo-chatgpt-claude",
+    "ailindo-remote-agent",
+    "ailindo-comfyui",
+    "claude-code-china",
+    "claude-desktop-cn",
+    "how-to-choose-ai-relay",
+    "ailindo-codex",
+    "ailindo-trae",
+    "ailindo-workbuddy"
+  ]
 }

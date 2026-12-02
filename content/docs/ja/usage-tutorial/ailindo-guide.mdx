@@ -1,0 +1,78 @@
+---
+title: AI 灵动 クイックスタート
+description: アカウント登録、API キーの取得、Claude Code・Codex・Trae・WorkBuddy の設定、残高チャージまでを解説します。
+---
+
+AI 灵动のアカウントを作成し、API キーを取得して、よく使う AI ツールを設定します。残高をチャージすると、Opus、GPT、DeepSeek、GLM などのモデルを使えます。
+
+## 手順 1：登録してログインする
+
+1. [登録ページ](https://ailindo.com/register)を開きます。
+
+![登録ボタン](../../../../public/assets/ailindo-guide/register-button.png)
+
+2. フォームに入力します。登録が完了すると自動でログインします。
+
+![登録フォーム](../../../../public/assets/ailindo-guide/register-form.png)
+
+## 手順 2：API キーを取得する
+
+API キーは AI モデルを使うための認証情報です。発行したら安全に保管してください。
+
+1. コンソールの「**API キー管理**」を開き、「**API キーを追加**」をクリックします。
+
+![API キーを追加する](../../../../public/assets/ailindo-guide/apikey-add.png)
+
+2. API 名、有効期限、数量を必要に応じて設定します。他の項目は既定値のままで「**送信**」をクリックします。
+
+![API キーの情報を入力する](../../../../public/assets/ailindo-guide/apikey-form.png)
+
+3. `sk-xxxxxxxxxxxxxxxx` のようなキーが発行されます。すぐにコピーして安全な場所に保存してください。ページを閉じると再表示できません。
+
+![発行された API キー](../../../../public/assets/ailindo-guide/apikey-created.png)
+
+<Callout type="warn" title="キーの取り扱いに注意">
+  API キーは他人に共有しないでください。不正に使われる恐れがあります。手動での発行が面倒な場合は、AI 灵动のデスクトップ版で自動発行できます。
+</Callout>
+
+import { Card, Cards } from 'fumadocs-ui/components/card';
+
+## 手順 3：AI ツールを設定する
+
+### AI 灵动アプリで自動設定する（推奨）
+
+主要な AI ツールをワンクリックでインストールし、自動で設定できます。詳しくは[デスクトップアプリのガイド](/ja/docs/usage-tutorial/ailindo)を参照してください。
+
+- **すぐに使える**：コマンド操作や環境の準備が不要です。
+- **自動設定**：ツールを一括で導入でき、個別のパラメーター設定は不要です。
+- **画面から操作**：すべての操作をグラフィカルな画面で行えます。
+- **ワンクリックで切り替え**：設定を書き換えずに別のツールへ切り替えられます。
+
+手動で設定する場合は、次のガイドを参照してください。
+
+<Cards>
+  <Card title="Claude Code の設定" description="Node.js をインストールし、macOS または Windows で設定と動作確認を行います。" href="/ja/docs/usage-tutorial/ailindo-claude-code" />
+  <Card title="Codex の設定" description="macOS または Windows で config.toml を編集し、再起動して動作を確認します。" href="/ja/docs/usage-tutorial/ailindo-codex" />
+  <Card title="Trae の設定" description="カスタムモデルを追加し、エンドポイントとキーを設定してチャットを始めます。" href="/ja/docs/usage-tutorial/ailindo-trae" />
+  <Card title="WorkBuddy の設定" description="カスタムモデルを追加し、エンドポイントとキーを設定してチャットを始めます。" href="/ja/docs/usage-tutorial/ailindo-workbuddy" />
+</Cards>
+
+### AI 灵动のウェブサイトで直接チャットする
+
+1. ログインし、画面上部の「**コンソール → プレイグラウンド**」を開きます。
+2. 入力欄の右下でモデルを選びます。
+3. 質問を入力してチャットを始めます。
+
+![プレイグラウンド](../../../../public/assets/ailindo-guide/playground.png)
+
+## 手順 4：チャージしてプランを選ぶ
+
+設定後、ツールを利用するには残高のチャージが必要です。**新規ユーザーの初回チャージは 20% 割引です。大きいプランほど割安です。**
+
+[チャージページ](https://ailindo.com/console/topup)を開きます。
+
+![チャージプラン](../../../../public/assets/ailindo-guide/recharge-plans.png)
+
+チャージ後、「**コンソール → ウォレット管理 → アカウント残高**」で確認できます。
+
+![アカウント残高](../../../../public/assets/ailindo-guide/account-balance.png)

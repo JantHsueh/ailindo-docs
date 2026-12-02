@@ -1,0 +1,277 @@
+---
+title: How to Choose an AI API Relay
+description: Compare prompt caching, key security, tool compatibility, routing, protocol conversion, and billing before choosing an AI API relay.
+---
+
+Open-source software made it easy to launch an AI API relay. It did not solve the problem of handling tens of thousands of concurrent requests or hundreds of millions of tokens per month. Some early relays were easy to sign up for but hard to judge until you paid; operators looking for a quick profit sometimes disappeared when problems surfaced. The author has helped small teams deploy relays and recommends judging providers by their engineering and its effect on users, not by their advertising.
+
+## How relays make money
+
+A relay can pool upstream access and sell usage in smaller quantities. The highest subscription tier might have a lower unit cost, but you may never use the full quota. A good relay can be cheaper and faster and easier to reach from mainland China. It can reduce some account-management friction, but don't assume it eliminates suspension risk. Compare the technical dimensions below.
+
+## 1. How model prompt caching works
+
+**Prompt caching is not HTTP caching.** Prompt caching reuses the transformer's key-value (KV) state, not an HTTP response or a previously generated answer.
+
+### 1.1 Prefill and decode
+
+During **prefill**, the model processes the prompt through attention and computes key and value tensors for each token at each layer. More input means more prefill work, an important component of time to first token (TTFT). During **decode**, the model generates tokens one at a time. Prompt caching saves previously computed KV state; an identical prefix lets the next request skip some prefill work.
+
+### 1.2 An exact prefix match is required
+
+- A change near the beginning, such as a space, timestamp, or `user_id` in the system prompt, can prevent reuse of the rest of the prefix.
+- Caches match at provider-specific boundaries. Anthropic exposes `cache_control` breakpoints; OpenAI and DeepSeek use automatic matching, described here in blocks of roughly 128 tokens.
+- Put stable material first: the system prompt, few-shot examples, and fixed function schemas. Leave changing user input toward the end.
+
+A gateway converting between Anthropic- and OpenAI-style APIs must account for the caching rules of the destination rather than relying on a stock forwarding implementation.
+
+### 1.3 Provider differences
+
+- **Anthropic:** Set `cache_control: {type: "ephemeral"}` on a content block, with up to four breakpoints and five-minute or one-hour cache options. Usage includes `cache_creation_input_tokens` and `cache_read_input_tokens`.
+- **OpenAI:** Automatic prefix caching for eligible prompts of 1,024 tokens or more. Look for `prompt_tokens_details.cached_tokens` in `usage`.
+- **DeepSeek:** Automatic disk-based caching; cached input has separate pricing, about one-tenth of an uncached token in the example.
+
+### 1.4 Session affinity and stable requests
+
+A relay should keep session IDs isolated between users and route repeated turns to the matching upstream channel and resources. A session mix-up can expose another user's data; lost affinity can cost cache hits. Rewriting system prompts, inserting fields, or serializing JSON with a different key order can also change the prefix and invalidate downstream cache reuse.
+
+<Callout type="info" title="What AI Lingdong does">
+  [AI Lingdong](https://ailindo.com) prioritizes preserving prompt cache reuse when forwarding requests.
+</Callout>
+
+## 2. API key security
+
+### 2.1 A safer key lifecycle
+
+- **Generate:** Use a cryptographically secure random source such as Go's `crypto/rand`, not `math/rand`. Use at least 128 bits of entropy.
+- **Store:** For high-entropy user API keys, store a verification fingerprint such as HMAC-SHA256 or SHA-256, not the plaintext key. A prefix like `sk-xxx` can speed lookup; a short displayed prefix can help distinguish keys. Unlike human passwords, API keys must often be verified on every request, so slow password hashes such as bcrypt or Argon2 may be a poor fit for this workload.
+- **Display:** Reveal the full key once at creation. If it is lost, rotate it. GitHub, AWS, and Stripe use this general pattern.
+
+### 2.2 Risks of storing and returning plaintext keys
+
+A leaked database or backup can expose users' keys and valuable upstream credentials. An authorization flaw, such as insecure direct object references (IDOR), can have similar consequences. Hash the user's key for verification. Encrypt upstream credentials that must be recoverable, using a KMS or envelope encryption; keep encryption keys separate, decrypt at runtime, and never return upstream credentials in responses.
+
+### 2.3 What to check as a user
+
+A stolen key can incur charges or be used for abusive requests associated with your account.
+
+<Callout type="warn" title="A simple test">
+  Be cautious if an existing full API key can be copied repeatedly. Check responses for your own account in browser developer tools: masking in the interface is not protection if the full value is still in the response. The last section discusses why some deployments overlook this.
+</Callout>
+
+## Adapting model tools
+
+### Local tools
+
+Clients such as Claude Code and Codex define different tool names even with the same underlying model. Usually protocol adaptation is sufficient; the model can choose from the provided tools. Improve naming and mapping where models impose different length limits or preferences, many tools are present, or similar names make selection ambiguous.
+
+### Hosted tools
+
+For a hosted tool such as DeepSeek's `web_search` used from Codex, the gateway must match the upstream name and schema. Translate names, arguments, and results, map between protocol data structures, and handle errors. The tool's logic can stay the same, but its wire representation must match what the provider expects.
+
+### Streaming and non-streaming tools
+
+The two modes differ in event order, argument updates, call state, and result delivery. Track call start, increments to names and arguments, call end, execution results, and state between turns. Test both modes.
+
+## Adapting tool and MCP names across models
+
+### Naming restrictions
+
+Model providers may set length limits, restrict characters, reject duplicates, or treat case and punctuation differently. Shortening or normalizing names is sometimes necessary, but results must still map to the original name.
+
+### MCP name uniqueness
+
+One protocol may require global uniqueness, another only uniqueness inside a group. Some use a namespace plus tool name; others flatten them. A poor mapping can select the wrong tool, lose results or call state, or create a collision.
+
+### A reversible mapping
+
+```text
+Client tool name
+    ↓
+Gateway canonical name
+    ↓
+Upstream tool name
+    ↓
+Restore the client name in results
+```
+
+Use a stable, reversible mapping within a request, avoid collisions across requests, and apply the same rules to streaming and non-streaming paths. A few short names and a simple one-turn, non-streaming call can work even though many similar names, nested MCP groups, multiple remote tools, parallel or repeated calls, streaming, or repeated protocol conversion fail. The model may continue writing after a tool fails, obscuring the source of the problem. Test name stability, accurate selection, uniqueness, event completeness, multi-turn state, result delivery, and semantic parity. There is no single uniform benchmark for this.
+
+## 3. Improving access speed in China and across borders
+
+Find out which provincial and international backbone routes you are paying for. Domestic access has two separate problems: getting into the network reliably and responding from a nearby location. Multicarrier BGP and a CDN address different parts of this problem.
+
+### 3.1 Domestic users and servers
+
+#### Multicarrier BGP: improve last-mile access
+
+China Telecom, China Unicom, and China Mobile run separate backbones. Traffic between carriers can take longer routes, suffer loss, and have higher latency. A data center connected to several carriers can announce the same IP prefix to each:
+
+```text
+      Data center router (1.2.3.0/24 and ASN)
+          /             |             \
+ China Telecom     China Unicom     China Mobile
+       ↓                ↓                ↓
+  Telecom users     Unicom users     Mobile users
+```
+
+Where routing policy allows it, each carrier's users can take their own backbone to the facility, bypassing congested interconnection points. One IP can then serve all three networks with short paths. In effect, the data center pays for several access links. Many cloud providers already advertise multicarrier BGP.
+
+#### CDN: serve content closer to users
+
+Distance remains even with good routing. Beijing to Guangzhou can take over 30 ms in the example, and sending every request to the origin strains its bandwidth and compute. A CDN distributes content to edge nodes:
+
+```text
+Origin (Guangzhou)
+   ↓ distributes content
+Edge sites (Beijing / Shanghai / Chengdu / Xi'an / ...)
+   ↑             ↑              ↑
+Beijing users   Shanghai users  Chengdu users
+```
+
+DNS routing sends users to a nearby edge. That edge serves cached images, JavaScript, or HTML and fetches from the origin on a miss. Static resources can be served in 5–20 ms in the example; a high hit rate (over 90% in the source's illustration) reduces origin load, and distributing traffic helps absorb denial-of-service volume. Measure results for your workload.
+
+<Callout type="info" title="Two different improvements">
+  Multicarrier BGP adds more highways to the same warehouse. A CDN adds warehouses near customers.
+</Callout>
+
+### 3.2 Users reaching servers abroad
+
+International links can be congested, especially at Chinese egress. Think about both paths: outbound from the user, and return traffic from the server. Capacity is limited relative to demand, and overseas peering can produce detours. The original guide cites peak evening conditions (20:00–24:00) with 5–30% loss and double latency as an example, not a guarantee.
+
+#### Return path
+
+Premium transit options include CN2 GIA-E and AS9929. China Telecom's standard 163 backbone (AS4134) and premium CN2 (AS4809) can use shared subsea infrastructure but different logical paths and capacity. Separate bandwidth, QoS, and shorter AS paths may reduce congestion. The data center can choose the premium uplink for its outbound traffic using its local routing policy.
+
+```text
+Standard (163 / AS4134)           Premium (CN2 / AS4809)
+   ↓ congestion and loss            ↓ reserved capacity / QoS
+Subsea link, shared capacity       Subsea link, dedicated capacity
+   ↓                                 ↓
+US endpoint                        US endpoint
+```
+
+<Callout type="info">
+  Cloud global acceleration products such as Alibaba Cloud GA may use premium carrier links across borders and the cloud provider's own backbone within regions.
+</Callout>
+
+#### Outbound path
+
+You don't control the user's ISP. BGP announcements and attributes such as AS path and communities may influence the ISP's choice; local preference is determined by its policy. A route learned via CN2 might be preferred to a longer 163 route, but this is not guaranteed.
+
+```text
+User → local ISP → ISP backbone routing decision
+                    ├─ standard 163 path
+                    └─ premium CN2 path → overseas data center
+```
+
+The local and provincial hops may stay on ordinary links; a China Telecom path has limited benefit to Mobile or Unicom users. Check real paths with `mtr`. A `59.43.x.x` hop can be a clue for CN2, but check the route and actual loss and latency rather than relying on the marketing name.
+
+<Callout type="info">
+  Cloud global acceleration can be more consistent for outbound traffic but also more expensive.
+</Callout>
+
+### 3.3 Comparing the premium international backbones
+
+| Carrier | Premium or international options | ASN | Standard backbone | ASN |
+| --- | --- | --- | --- | --- |
+| China Telecom | CN2 GT / CN2 GIA / CN2 GIA-E | AS4809 | 163 | AS4134 |
+| China Unicom | CUII / AS9929, CUG / AS10099 | AS9929 / AS10099 | Unicom backbone | AS4837 |
+| China Mobile | CMI | AS58453 | Mobile backbone | AS9808 |
+
+<Callout type="info" title="What AI Lingdong does">
+  [AI Lingdong](https://ailindo.com) says it tested routes over time to balance cost and performance, including US endpoints with peering toward upstream providers such as OpenAI and Claude.
+</Callout>
+
+## 4. Converting model endpoint requests
+
+Conversion aligns semantics across API schemas; it is not just renaming fields. OpenAI and Anthropic are common compatibility formats. A good gateway preserves prompt cache reuse while converting between them and other formats.
+
+### 4.1 Structure and parameters
+
+- OpenAI `messages[]` corresponds to Anthropic `messages[]` plus a separate top-level `system`, or Gemini `contents[]` with `role: model` rather than `assistant`.
+- Map parameters such as `max_tokens` and `max_output_tokens`, and `stop` and `stop_sequences`. Sampling ranges may differ.
+
+### 4.2 The difficult cases
+
+- **Multimodal content:** Images may be inline base64, URLs, or uploads referenced by a file ID.
+- **Tool calling:** OpenAI uses `tools`, `tool_calls`, and `tool` role messages; Anthropic uses `tool_use` and `tool_result` content blocks. Round-trip history without losing multi-turn context.
+- **Streaming:** Translate SSE events as they arrive. OpenAI uses `delta`, whereas Anthropic has `content_block_delta` and events such as `message_start` and `message_stop`. Preserve token counts and `finish_reason`.
+- **Errors:** Map upstream 429s, rate limits, and timeouts to consistent downstream meanings.
+
+<Callout type="warn" title="Keep the prefix stable">
+  Protocol conversion that changes prefix bytes may invalidate downstream prompt caching.
+</Callout>
+
+## 5. Understanding relay billing
+
+### 5.1 Quota and usage are different
+
+Some relays express purchased quota at a reference rate, illustrated by **$0.002 per thousand tokens**. They then deduct quota based on measured token use multiplied by the model price divided by the reference rate. Different upstream channels for the same model can have different multipliers; the default channel may be more expensive. A promotion like “¥100 buys $200” can show more nominal credit while a higher deduction rate leaves the same usable amount.
+
+<Callout type="warn">
+  A large token balance does not mean you can make more requests if it is consumed at a higher multiplier.
+</Callout>
+
+### 5.2 Compare what you can actually use
+
+1. Check the real quota credited to your account.
+2. Check the relay's posted price for the model rather than assuming it is the upstream price.
+3. Where available, choose the upstream channel manually when creating the key and compare cost and quality.
+
+<Callout type="info">
+  With transparent billing, these values should let you reconcile measured usage with deductions.
+</Callout>
+
+If the numbers still don't match, look for verifiable operator information and any applicable local filing, an established domain, and standard WeChat Pay or Alipay checkout rather than private transfers. These give you clearer avenues to resolve a dispute.
+
+<Callout type="info" title="What AI Lingdong does">
+  [AI Lingdong](https://ailindo.com) emphasizes low pricing for long-term use; compare your own measured usage and charges.
+</Callout>
+
+### 5.3 Meter input, output, and cache usage separately
+
+Output often costs three to five times more than input. Cache writing, reading, and ordinary input need separate parsing and rates; these are illustrative provider figures from the original:
+
+| Type | Illustrative rate | Response field |
+| --- | --- | --- |
+| Cache write | Anthropic: 25% above ordinary input | `cache_creation_input_tokens` |
+| Cache read | Anthropic or DeepSeek example: about 10% of ordinary input | `cache_read_input_tokens` / `cached_tokens` |
+| Ordinary input | Standard input rate | `input_tokens` |
+
+### 5.4 For operators
+
+<Callout type="warn">
+  A stock deployment may not account for cache-specific rates and can overcharge users. Verify the billing implementation and configuration rather than assuming the default supports this. Ask an operator to investigate a discrepancy before attributing intent.
+</Callout>
+
+## 6. What open source does and doesn't guarantee
+
+### 6.1 Different audiences
+
+Paying customers value experience, security, speed, and stability. An open-source project also needs to appeal to developers and contributors, for whom adoption, visibility, and ecosystem coverage may matter more.
+
+### 6.2 Breadth and depth
+
+Projects may add models, payment methods, and features quickly; less visible forwarding quality, stability, and edge handling can come later. A commercial operator can choose fewer features but should ensure they work under high load, malformed input, and long runtimes.
+
+### 6.3 Different costs of failure
+
+Project visibility and engineering maturity can be separate. A crash filed as a known issue with contributions welcome may be an incident for customers who have paid and rely on uptime.
+
+### 6.4 The approaches complement one another
+
+AI Lingdong also draws on open source for its web UI and usage statistics. Open projects let teams explore quickly, test ideas, and grow the ecosystem; operators still need to troubleshoot, improve quality, and take responsibility for the experience. Speed and rigor can build on each other.
+
+## A checklist for evaluating a relay
+
+- **Caching:** Does it preserve prefixes, isolate and pass session IDs, and reuse the same upstream resources for a session?
+- **Key security:** Are full keys shown only once? Do your own account responses ever return a plaintext key later?
+- **Network:** Does the provider use multicarrier BGP, a CDN, or premium cross-border transit where appropriate? Measure the route with `mtr`.
+- **Compatibility:** Do multimodal content, tool calls, and streaming convert without losing context or breaking the prefix?
+- **Billing:** Can you see real quota, listed rates, and upstream channel choices? Are cache reads and writes distinct?
+- **Operator:** Can you verify its business and filings, and does it accept standard payments instead of private transfers?
+
+<Callout type="info" title="AI Lingdong">
+  These are areas [AI Lingdong](https://ailindo.com) says it improves. Use the same checks for any provider rather than taking its advertising at face value.
+</Callout>

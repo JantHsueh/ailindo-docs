@@ -1,0 +1,120 @@
+---
+title: Configure Claude Code
+description: Install Node.js, set a third-party API key in Claude Code on macOS or Windows, and verify that it works.
+---
+
+This guide shows how to configure Claude Code with an AI Lingdong API key. If you don't have a key, follow the [AI Lingdong quickstart](/en/docs/usage-tutorial/ailindo-guide) to sign up and get one.
+
+## 1. Install Node.js if needed
+
+Claude Code requires **Node.js v18 or later** on both macOS and Windows. An LTS release is recommended. Verify that Node.js and npm are installed:
+
+```bash
+node --version   # 应输出 v18.x.x 或更高
+npm --version
+```
+
+Install Claude Code globally:
+
+```bash
+npm install -g @anthropic-ai/claude-code
+# 国内网络慢可加镜像源：--registry=https://registry.npmmirror.com
+```
+
+Verify the installation:
+
+```bash
+claude --version
+```
+
+## 2. Understand the configuration
+
+Two environment variables tell Claude Code where to send requests and which credential to use:
+
+| Variable | Value |
+| --- | --- |
+| `ANTHROPIC_BASE_URL` | https://ailindo.com |
+| `ANTHROPIC_AUTH_TOKEN` | Your AI Lingdong API key |
+
+## 3. Create an API key
+
+Follow [Step 2 of the AI Lingdong quickstart](/en/docs/usage-tutorial/ailindo-guide#step-2-get-an-api-key) unless you already have a key.
+
+## 4. Configure Claude Code
+
+### macOS
+
+Edit `~/.claude/settings.json` if it already exists. Otherwise, open Terminal and run:
+
+```bash
+mkdir -p ~/.claude
+nano ~/.claude/settings.json
+```
+
+Paste the configuration below, replacing the key placeholder with your own API key:
+
+```json
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "sk-REPLACE_WITH_YOUR_API_KEY",
+    "ANTHROPIC_BASE_URL": "https://ailindo.com"
+  }
+}
+```
+
+In nano, press `Ctrl + O` to save, `Enter` to confirm, and `Ctrl + X` to exit. Verify the file contents:
+
+```bash
+cat ~/.claude/settings.json
+```
+
+<Callout type="info">
+  Keep these values in `~/.claude/settings.json` rather than setting them in the shell. Values in this file take precedence.
+</Callout>
+
+### Windows
+
+The configuration file is at `C:\Users\your-username\.claude\settings.json`. Replace the key placeholder in the following script, then paste the script into PowerShell and press Enter:
+
+```powershell
+$dir = Join-Path $env:USERPROFILE ".claude"
+$settingsFile = Join-Path $dir "settings.json"
+New-Item -ItemType Directory -Path $dir -Force | Out-Null
+
+$settingsJson = @'
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "sk-REPLACE_WITH_YOUR_API_KEY",
+    "ANTHROPIC_BASE_URL": "https://ailindo.com"
+  }
+}
+'@
+[System.IO.File]::WriteAllText($settingsFile, $settingsJson, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "配置完成"
+```
+
+<Callout type="warn">
+  Save as UTF-8 without a byte order mark (BOM) to avoid parsing errors. The script above already does this.
+</Callout>
+
+Verify the file contents:
+
+```powershell
+Get-Content "$env:USERPROFILE\.claude\settings.json"
+```
+
+## 5. Test Claude Code
+
+Open a terminal inside your project and run:
+
+```bash
+claude
+```
+
+On the first launch, you'll see the following screen:
+
+![Claude Code first-run screen](../../../../public/assets/ailindo-guide/claude-first-run.png)
+
+Press Enter to continue through setup until you see the prompt. You can now enter a message:
+
+![Claude Code ready for input](../../../../public/assets/ailindo-guide/claude-ready.png)

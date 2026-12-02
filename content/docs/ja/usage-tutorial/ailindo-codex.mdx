@@ -1,0 +1,98 @@
+---
+title: ChatGPT（旧 Codex）の設定
+description: Codex から ChatGPT に名称が変わっても設定方法は同じです。AI 灵动のサードパーティ API キーを使って設定します。
+---
+
+AI 灵动の API キーで Codex を設定する手順です。キーをお持ちでない場合は、[AI 灵动 クイックスタート](/ja/docs/usage-tutorial/ailindo-guide)に従って登録し、取得してください。
+
+## macOS での設定
+
+### 手順 1：設定ファイルを開く
+
+設定ファイルの場所は次のとおりです。
+
+```bash
+~/.codex/config.toml
+```
+
+`~` はホームディレクトリ `/Users/ユーザー名` を表します。
+
+1. 「ターミナル」を開きます。
+2. 次のコマンドで設定ファイルを開きます。
+
+```bash
+open ~/.codex/config.toml
+```
+
+3. ファイルが存在しない場合は、次のコマンドを実行します。
+
+```bash
+mkdir -p ~/.codex && nano ~/.codex/config.toml
+```
+
+必要に応じて `.codex` フォルダが作成され、nano で `config.toml` を開けます。ファイルがなくても作成できます。編集後は `Ctrl + X`、`Y`、Enter の順に押して保存します。
+
+<Callout type="warn">
+  macOS では、ドット（`.`）で始まるフォルダは Finder で既定では表示されません。ターミナルから操作するのがおすすめです。
+</Callout>
+
+### 手順 2：設定を貼り付ける
+
+以下の設定をすべて `config.toml` の先頭に貼り付けます。モデル名を指定し、キーの例を自分のキーに置き換えてください。
+
+```toml
+model_provider = "ailindo"
+model = "gpt-5.6-sol"
+model_reasoning_effort = "xhigh"
+
+[model_providers.ailindo]
+name = "ailindo api"
+base_url = "https://ailindo.com/v1"
+wire_api = "responses"
+experimental_bearer_token = "sk-你的API密钥"
+```
+
+### 手順 3：動作を確認する
+
+ファイルを保存して Codex を再起動し、入力欄からメッセージを送ります。正常に応答すれば設定完了です。
+
+## Windows での設定
+
+### 手順 1：設定ファイルを開く
+
+パスの例は `C:\Users\ユーザー名\.codex\config.toml` です。
+
+1. エクスプローラーで「PC」を開きます。
+2. アドレスバーに次のパスを貼り付け、Enter キーを押します。
+
+```powershell
+%USERPROFILE%\.codex
+```
+
+![Codex のフォルダを開く](../../../../public/assets/ailindo-guide/codex-guide.png)
+
+3. `config.toml` を探し、メモ帳で開きます。
+4. ファイルが見つからない場合は、新しいテキストファイルを作成し、`config.toml` に名前を変更します。拡張子を変更できるよう、先に「表示」メニューで「ファイル名拡張子」を有効にしてください。
+
+### 手順 2：設定を貼り付ける
+
+以下の設定をすべて `config.toml` の先頭に貼り付けます。モデル名を指定し、キーの例を自分のキーに置き換えてください。
+
+```toml
+model_provider = "ailindo"
+model = "gpt-5.6-sol"
+
+[model_providers.ailindo]
+name = "ailindo api"
+base_url = "https://ailindo.com/v1"
+wire_api = "responses"
+experimental_bearer_token = "sk-你的API密钥"
+```
+
+![Codex にモデル情報を入力する](../../../../public/assets/ailindo-guide/codex-api.png)
+
+### 手順 3：動作を確認する
+
+ファイルを保存して Codex を再起動し、入力欄からメッセージを送ります。正常に応答すれば設定完了です。
+
+![Codex でチャットを試す](../../../../public/assets/ailindo-guide/codex-chat.png)

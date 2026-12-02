@@ -1,0 +1,144 @@
+---
+title: Google が Gemini の高性能モデルを次々と公開。RSI は実現したのか？
+description: Gemini 4、AlphaEvolve、AI 研究の自動化から、再帰的自己改善（RSI）と技術的特異点を考えます。
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+*2026 年 12 月 1 日更新*
+
+<Callout type="info" title="先に結論">
+  **Google は AI を AI 研究とインフラ最適化のフィードバックループに組み込みましたが、完全な再帰的自己改善（RSI）を実現したという公開証拠はありません。** 条件付きの最適化、AI による研究支援、弱い再帰はすでに見られます。一方、モデルが自律的に自分より強い後継を設計、学習、評価、配備できるとは公に実証されていません。加速を注視すべき段階であり、特異点を越えたとは言えません。
+</Callout>
+
+## なぜ Google は RSI に達したように見えるのか
+
+2026 年 12 月 1 日までに Google は異なるモデルを短い間隔で発表しました。単なる名前の付け替えではありません。
+
+- **2026 年 10 月 13 日：** [Gemini 4 Argon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/) を公開。開発者、企業、研究者、一般利用者向けで、複雑で段階の多い作業を想定しています。
+- **10 月 28 日：** [Gemini 4 Carbon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/) を発表。長時間のエージェント作業、サイバーセキュリティ、難しい開発課題を重視し、Argon の成果を発展させたと説明しています。社内のタスクで数日間連続稼働したと報告しました。
+- **11 月 10 日：** [Carbon の提供を開始](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)。複数のモデルや検証器をまとめる `/swarm` ワークフローも予告しました。
+- **11 月 12 日：** [Gemini 4 Hydrogen](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/) を発表。Argon や Carbon と一緒に使う高速・低コストの実行モデルです。
+- **11 月 18 日：** [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) を発表。ソフトウェア開発、知的作業、科学のワークフローで、速さと最先端の性能を両立させる狙いです。
+
+急速なのはモデル開発と製品化であり、モデルが数日おきに自ら次世代へ進化したわけではありません。研究組織はモデルの派生版、推論予算、事後学習、オーケストレーション、安全性評価を並行して進められます。Argon は深さ、Carbon は長時間の難しい作業、Hydrogen は速さ、Neon はそのバランスを重視します。異なる基準や設定で Google が公表したスコアを一本の「知能の成長曲線」にまとめることはできません。
+
+## RSI とは何か
+
+**再帰的自己改善（Recursive Self-Improvement）**は、答えを見直したりコードを書いたりする能力とは異なります。I. J. Good は [1965 年の超知能機械に関する論文](https://doi.org/10.1016/S0065-2458(08)で、十分に賢い機械がさらに賢い機械を設計し、それが同じことを繰り返せば「知能爆発」が起こりうると論じました。
+
+厳密な意味での RSI は、次の循環です。
+
+```text
+現在のシステム Mₜ
+   ↓ 実験、コード、データ、アーキテクチャ、学習計画を設計
+改善候補 Δₜ
+   ↓ 自動で学習、実行、評価
+後継システム Mₜ₊₁
+   ↓ 問題を解く能力と次のシステムを設計する能力を高める
+繰り返す
+```
+
+重要なのは繰り返した回数ではありません。**現行システムが後継開発の大半を担い、次世代が同じ改善の工程をさらに効率化するか**です。
+
+### 混同されやすい四つの段階
+
+| 段階 | 典型例 | 完全な RSI か |
+| --- | --- | --- |
+| **自己修正** | 答えを見直す、コードを書き直す、再試行する | いいえ。主に今回の出力が変わります。 |
+| **エージェントの反復** | コードを書いてテストし、失敗を直して結果を提出する | いいえ。成果物を改善しても重みや学習法が変わるとは限りません。 |
+| **AI 研究の自動化** | 実験、学習コード、データ選定、構造や最適化手法の探索を AI が行い、目標と重要な承認は人が担う | 近いものの、通常は研究支援か弱い再帰です。 |
+| **完全な RSI** | 研究目標を自分で決め、後継を設計・学習・評価・配備し、その工程も改善し続ける | 強い意味での RSI です。 |
+
+Anthropic の 2026 年の [*When AI builds itself*](https://www.anthropic.com/institute/recursive-self-improvement) も、完全に自律した後継の設計・開発を基準にしています。[Forecasting Research Institute のレビュー](https://forecastingresearch.org/research/recursive-self-improvement)では、研究の自動化、持続的な加速、知能爆発、RSI を区別しています。一部の研究を任せられても、人が決める目的、計算資源、チップ、配備ルールの制約は残ります。
+
+## Google が示したもの
+
+### AlphaEvolve：弱い再帰を示す公開事例
+
+Google DeepMind は 2025 年 5 月に [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) を公開しました。Gemini がプログラムを提案し、評価器が実行して採点し、進化的探索で有望な案を次の試行に使います。目標が明確でテストを自動化できる場合、人手では探索しにくいアルゴリズムを広く試せます。
+
+Google はデータセンターのスケジューリング改善で世界全体の計算資源の約 0.7% を回収したこと、検証済みの回路変更を後続の TPU 設計に使ったこと、行列積、コンパイラ、キャッシュ、AI 学習を改善したこと、数学・科学の問題で自動または人手で検証できる候補を提案したことを報告しました。
+
+AI の提案がインフラや学習を効率化し、次の AI 実験を支えるというフィードバックです。ただし問題、評価関数、許容する変更、配備条件は人が決めます。コードの探索と、目標・データ・学習・レッドチーム評価・本番配備の全工程を自律的に管理することは別です。
+
+### Gemini 4：研究の実行工程を自動化する
+
+Google によると、Carbon は長時間の開発タスクをこなし、`/swarm` は設計、調整、実装、監査を複数のモデルに割り当てます。Hydrogen はより強いモデルと組み合わせる高速実行役です。ワークフローは四つの役割に分けられます。
+
+1. **計画**：目標を実装、実験、検索、検証などに分割する。
+2. **実行**：ターミナル、リポジトリ、ブラウザー、データセット、学習ツールを使う。
+3. **評価**：テスト、ベンチマーク、形式検証、安全性検査を行う。
+4. **進行管理**：結果を見て再試行、モデル変更、ロールバック、人への確認を選ぶ。
+
+研究者の生産性を高め、次世代モデルの開発にも使えます。しかし、**研究を実行できることは研究目標を決められることと同じではありません。** 公開資料が示すのは人との協力であり、研究方針、学習クラスタ、配備をモデルが独力で管理した証拠ではありません。
+
+## 公開の間隔が短くても RSI の証明にならない理由
+
+### 1. 共通の基盤から複数の派生モデルを作れる
+
+推論予算、蒸留、量子化、ルーティング、事後学習の目標、ツール権限を変えれば用途別のモデルを作れます。Hydrogen と Carbon は速さと深さで補い合いますが、一方が他方の重みを作ったことにはなりません。
+
+### 2. 学習、評価、公開は並行する
+
+旧世代の公開時に新世代の学習が数週間、数か月前から進んでいても不思議ではありません。公開日からリアルタイムの自己改善は読み取れません。
+
+### 3. 推論時の計算を増やせばその場の成果は上がる
+
+思考時間、ツール、検証を増やせばタスクの成績は上がりますが、重みの恒久的な変更や次の学習を示しません。
+
+### 4. 重要な判断は人が担う
+
+データを使えるか、指標が悪用されていないか、追うべき失敗は何か、リスクは許容できるか、公開してよいか。人が担うなら、完全な RSI より研究自動化に近い状態です。
+
+### 5. 計算資源、チップ、電力は外から供給する
+
+アルゴリズムが向上しても GPU や TPU、データセンター、電力、ネットワーク、データ、保守が必要です。外部投入を毎回増やして速くなることと、自律的に加速が持続することは違います。
+
+### 6. 「最先端」は評価基準と条件に左右される
+
+ベンチマークの飽和、プロンプト、ツール権限、推論設定、データ汚染、採点者、料金で順位は変わります。一つの首位は全般的な優位性も自己改善能力も証明しません。
+
+## Google は RSI に達したのか。三つに分けて考える
+
+### 1. AI の開発に AI を使っている
+
+AlphaEvolve はデータセンター、ハードウェア、コンパイラ、学習基盤に、Gemini 4 は長時間のコーディング、検証、エージェントの調整に使われています。
+
+### 2. 条件付きの研究自動化は有力
+
+公開事例ではアルゴリズムの提案、コード生成、評価、修正が可能で、人手より速い場合もあります。ただし各世代の構造、データ、学習をどこまでモデルだけで決めたのか、同じ人員・計算資源・予算で研究チーム全体を代替できるかは分かりません。
+
+### 3. 完全な RSI を示す公開証拠はない
+
+実質的な人の監督なしに、後継の研究目標、構造、データ、学習を設計し、学習クラスタを運用し、評価指標の欠陥を見つけ、安全性の試験、配備、ロールバックまで行い、その全工程をより効率よく行える後継に引き継いだという十分な証拠はありません。
+
+## 技術的特異点はすでに来たのか
+
+**AGI** は人間並みの汎用的な能力の範囲に関する概念、**RSI** はより強い後継を自律的に作る仕組み、**技術的特異点**は進歩の速度が急激かつ予測困難に、場合によっては不可逆に変わるという結果を指します。強い AI が自己改善するとは限りません。研究の一部を自動化しても爆発的な成長は保証されず、完全な RSI なしで成長が加速することもあります。
+
+| 観点 | 問い | 現状 |
+| --- | --- | --- |
+| **速さ** | 次の AI を早く作れるか | コード生成、自動評価、探索、インフラ最適化で効果が見られます。 |
+| **広さ** | データ、アルゴリズム、チップ、製造、電力、科学全体に効果が広がるか | 公開事例は主にソフトウェアや検証しやすい作業です。 |
+| **自律性** | 目標や重要な判断を誰が決めるか | 目標、資源、安全、公開には人が関与しています。 |
+| **持続性** | 外部投入を同じ割合で増やさずに、世代ごとに改善が加速するか | 公開され再現可能な完全な実証はまだありません。 |
+
+注目すべき証拠は、人が用意していない有効な改善を繰り返し発見すること、コードだけでなくデータ・構造・学習・評価も改善すること、同等の費用で最先端の研究の大半を代替できること、投入増加や派生モデルでは説明できない開発期間の短縮、成功例の選別や隠れた人手作業を排した独立監査と再現です。
+
+## 最終判断
+
+Gemini の急速な進歩と AlphaEvolve のワークフローは、制約のある探索、評価、検証、研究の加速という本物のフィードバックを示します。自律的に後継を設計、学習、配備できることや特異点の到来の証明ではありません。誰が目標を設定し、計算資源を持ち、結果を検証し、配備を承認するのか。さらに自律化が進んでも、人がその工程を理解して止められるかが重要です。
+
+## 参考資料
+
+- [Google DeepMind：AlphaEvolve（2025 年 5 月 14 日）](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)
+- [Google DeepMind：AlphaEvolve の 1 年後の効果（2026 年 5 月 7 日）](https://deepmind.google/blog/alphaevolve-impact/)
+- [Google：Gemini 4 Argon（2026 年 10 月 13 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/)
+- [Google：Gemini 4 Carbon（2026 年 10 月 28 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/)
+- [Google：Carbon の提供開始（2026 年 11 月 10 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)
+- [Google：Gemini 4 Hydrogen（2026 年 11 月 12 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/)
+- [Google：Gemini 4 Neon（2026 年 11 月 18 日）](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
+- [Anthropic：When AI builds itself](https://www.anthropic.com/institute/recursive-self-improvement)
+- [Forecasting Research Institute：How Close Is Recursive Self-Improvement?](https://forecastingresearch.org/research/recursive-self-improvement)
+- [I. J. Good：Speculations Concerning the First Ultraintelligent Machine](https://doi.org/10.1016/S0065-2458(08)

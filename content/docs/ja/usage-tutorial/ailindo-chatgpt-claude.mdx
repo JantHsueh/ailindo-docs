@@ -1,0 +1,155 @@
+---
+title: ChatGPT（旧 Codex）と Claude Code をワンクリックで導入する
+description: AI 灵动から ChatGPT と Claude Code をインストールして自動で設定します。API キーの手動入力は不要です。モデル一覧と操作画面を掲載しています。
+---
+
+Codex や Claude でサードパーティのモデルを使うには、ツール呼び出しの変換、推論強度の対応付け、MCP ツールの収集や命名の調整が必要です。AI 灵动ではこれらの設定が自動化され、ワンクリックで導入して各社の対応モデルを使えます。
+
+## AI 灵动をダウンロードする
+
+[ailindo.com/software](https://ailindo.com/software) からダウンロードします。
+
+![AI 灵动から AI ツールをインストールして起動する](../../../../public/assets/ailindo-guide/ailindo-app-launcher.png)
+
+## インストールする
+
+インストールに問題がある場合は、[デスクトップアプリのガイド](/ja/docs/usage-tutorial/ailindo)を参照してください。
+
+## 1. モデル選択の画面を見る
+
+Codex デスクトップ版のモデル一覧：
+
+![Codex デスクトップ版のモデル一覧（1）](../../../../public/assets/ailindo-guide/chatgpt-models-01.jpeg)
+
+![Codex デスクトップ版のモデル一覧（2）](../../../../public/assets/ailindo-guide/chatgpt-models-02.jpeg)
+
+![Codex デスクトップ版のモデル一覧（3）](../../../../public/assets/ailindo-guide/chatgpt-models-03.jpeg)
+
+Claude Desktop のモデル一覧：
+
+![Claude Desktop のモデル一覧](../../../../public/assets/ailindo-guide/claude-desktop-models.png)
+
+Claude 系列のモデルには Claude 公式のデスクトップ版がおすすめです。以下は **2026 年 11 月 12 日（北京時間）**時点の掲載内容です。旧モデルも利用できますが、同程度の価格帯の新しいモデルを中心に紹介します。
+
+### 🟠 Claude（Anthropic）
+
+| モデル | 特徴 |
+| --- | --- |
+| **Fable 5.2** | コーディング、金融、科学などの難しい技術作業向け。 |
+| **Fable 5.1** | コーディング、金融、科学などの難しい技術作業向け。 |
+| **Opus 5.5** | エージェントを使ったコーディングや知的作業向け。典型的な負荷では Opus 5 より 40% 低コスト。9 月公開。 |
+| **Sonnet 5.5** | Sonnet 5 より 30% 以上高速で、多くの作業で最大 30% 低コスト。 |
+| **Haiku 5.5** | 10 月 7 日公開。コンテキストは 100 万トークン。プロンプトが 10 万トークン以下の場合、100 万トークンあたり $0.10/$0.50。 |
+
+---
+
+### 🟢 GPT（OpenAI）
+
+**フラッグシップ：GPT-6 ファミリー**
+
+| モデル | 特徴 |
+| --- | --- |
+| **GPT-6.2 Astra** | 掲載時点で GPT 系列の中でもっとも高性能で、アラインメントももっとも高いモデル。 |
+| **GPT-6.2 Sol** | 前世代の Sol より高性能で、低価格。 |
+| **GPT-6 Astra** | コンピューター操作、コーディング、サイバーセキュリティ、科学で最高水準の性能。9 月 3 日ごろに公開。 |
+| **GPT-6.1 Sol** | 9 月 29 日更新。性能とコストのバランスを取る選択肢として API ドキュメントで推奨。 |
+| **GPT-6.1 Terra** | 9 月 29 日更新。性能とコストのバランスを取る選択肢として API ドキュメントで推奨。 |
+
+---
+
+### 🔵 Gemini（Google）
+
+**フラッグシップ：Gemini 4 シリーズ**
+
+| モデル | 特徴 |
+| --- | --- |
+| **Gemini 4 Neon** | 掲載時点での新モデル。Opus 5.5 と同クラス。 |
+| **Gemini 4 Carbon** | 開発者、企業、研究者、一般利用者向け。複数パッケージの移行やサブシステムをまたぐ原因調査など、エージェント同士の連携を要する作業が得意。 |
+| **Gemini 4 Argon** | コーディング、金融、法律、サイバーセキュリティ、科学などの複雑な作業向け。 |
+| **Gemini 3.8 Flash** | 掲載時点で最高性能の Flash。長時間のソフトウェア開発、自律エージェント、複雑な業務フロー向け。 |
+
+---
+
+### ⚫ Grok（xAI）
+
+| モデル | 特徴 |
+| --- | --- |
+| **Grok 4.7** | 掲載時点の新バージョン。 |
+| **Grok 4.6** | 前世代。 |
+
+---
+
+### 🐋 DeepSeek
+
+| モデル | 特徴 |
+| --- | --- |
+| **DeepSeek V4.1-Flash** | 掲載時点の Flash 版。 |
+| **DeepSeek V4-Pro** | Pro 版。 |
+
+---
+
+### 🌙 Kimi（Moonshot AI）
+
+| モデル | 特徴 |
+| --- | --- |
+| **Kimi K3-Pro** | K3 シリーズの Pro 版。 |
+
+---
+
+### 🧠 GLM（智譜 AI）
+
+| モデル | 特徴 |
+| --- | --- |
+| **GLM-5.3** | 標準版。 |
+| **GLM-5.3 Flash** | Flash 版。 |
+
+---
+
+### 🟣 MiniMax
+
+| モデル | 特徴 |
+| --- | --- |
+| **MiniMax-M3** | M3 シリーズ。 |
+
+---
+
+### ☁️ Qwen（Alibaba）
+
+| モデル | 特徴 |
+| --- | --- |
+| **Qwen 3.8 Flash** | Flash 版。 |
+
+---
+
+## 2. ChatGPT（旧 Codex）と Claude をワンクリックで導入する
+
+中国本土から新しい Claude や GPT を使う方法、Fable 5.1、Opus 5.5、GPT-6 Astra、GPT-6.1 Sol、GLM、DeepSeek などをまとめて使う方法、サードパーティのキー設定、アカウント登録やチャージ、WorkBuddy との違いについてよく質問があります。アカウントの利用制限や Claude のワークスペースに加え、次のような接続エラーもよくある相談です。
+
+  ```text
+  Couldn't connect to Claude
+  Your network redirected this request to www.anthropic.com. Contact
+  your IT administrator.
+  ```
+
+AI 灵动では Claude Code、Codex、ChatGPT のインストールと設定を自動化できます。支払い前に無料で試せます。購入後に満足できない場合はセルフサービスで返金手続きができると案内されています。
+
+### 2.1 AI 灵动アプリを使う
+
+ダウンロード、インストール、設定は自動です。
+
+![AI 灵动から AI ツールをインストールして起動する](../../../../public/assets/ailindo-guide/ailindo-app-launcher.png)
+
+- 未インストールなら「**インストールして開く**」を選びます。
+- インストール済みなら「**開く**」を選びます。
+
+たとえば ChatGPT の「**開く**」を押すと、すぐに使い始められます。
+
+![AI 灵动から起動した ChatGPT](../../../../public/assets/ailindo-guide/chatgpt-ready.png)
+
+### 2.2 ダウンロード
+
+[ailindo.com/software](https://ailindo.com/software) から入手します。
+
+### 2.3 インストール
+
+詳しくは[デスクトップアプリのガイド](/ja/docs/usage-tutorial/ailindo)をご覧ください。

@@ -1,0 +1,190 @@
+---
+title: Configure Claude Desktop for Code and CoWork in Mainland China
+description: Install Claude Desktop, connect a third-party inference gateway with an API key, and learn the CoWork and Code workflows and permission modes.
+---
+
+This guide shows how to use Claude Code and CoWork in Claude Desktop in mainland China without an overseas account or international network access.
+
+## 1. Install Claude Desktop
+
+The guide lists a [Baidu Netdisk download](https://pan.baidu.com/s/1SFcOdyjaZi4w4qDsheU5uQ) (access code `einv`). Prefer the [official download](https://claude.com/download) when it is available, and verify the installer before running it.
+
+![Downloading Claude Desktop](../../../../public/assets/claude-desktop-cn/01-download-claude-desktop.png)
+
+## 2. Configure Claude Desktop
+
+Open Claude Desktop without signing in. On macOS use the menu bar; on Windows consult the official documentation and open the menu at the top left of the app.
+
+### On a Mac
+
+Open **Help → Troubleshooting → Enable Developer mode**. The option no longer appears if Developer mode is already enabled.
+
+![Enabling Developer mode](../../../../public/assets/claude-desktop-cn/02-developer-mode.png)
+
+Choose **Developer → Configure third-party inference**.
+
+![Configuring third-party inference](../../../../public/assets/claude-desktop-cn/03-configure-third-party.png)
+
+Set **connection** to **GateWay**.
+
+![Choosing the gateway connection](../../../../public/assets/claude-desktop-cn/04-connection-gateway.png)
+
+Fill in the four fields outlined in the screenshot. This example uses an [AI Lingdong](https://ailindo.com/) API key; the next section shows how to create one.
+
+![Filling in the gateway settings](../../../../public/assets/claude-desktop-cn/05-fill-config.png)
+
+Click **Test connection** in the upper right to check available models, then **Apply Changes**.
+
+## 3. Create an API key
+
+This guide uses [AI Lingdong](https://ailindo.com/). The author describes support for Opus 4.8, GPT-5.5, DeepSeek, and GLM at roughly one-tenth of official prices.
+
+<Callout type="info" title="What to compare when choosing a provider">
+  The author has used models from GPT-4 in 2023 through Gemini 2.5 Pro and 3.1, DeepSeek, Grok 4, Claude 4.5, GPT-5.4 and 5.5, and Claude 4.7 and 4.8. Keeping up meant changing subscriptions, configuring network access per process and domain, switching tools, and adapting to models. In the author's experience, Cursor's premium models were costly while Auto was less capable.
+
+  Some smaller relays shut down, silently switched models, misbilled users, leaked keys, or lacked an established payment system. Compare pricing, reliability, model updates, and technical support before buying. The author found AI Lingdong satisfactory on those points.
+
+  Writing styles are at most a rough clue to model substitution: the author found Gemini prone to analogies, DeepSeek less autonomous and sometimes overconfident, Claude 4.7 and 4.8 concise and willing to ask questions, and GPT-5.5 inclined to organize code and comments into steps. Style alone doesn't prove model identity.
+</Callout>
+
+### Register
+
+Register on the [AI Lingdong website](https://ailindo.com/). You'll be signed in automatically.
+
+### Create a key
+
+Open **Console → API Key Management → Add API Key**.
+
+![API Key Management](../../../../public/assets/claude-desktop-cn/06-apikey-management.png)
+
+In the **Create New API Key** panel, enter a name, leave the other fields at their defaults, and click **Submit**.
+
+![Entering a name for a new key](../../../../public/assets/claude-desktop-cn/07-create-apikey.png)
+
+The confirmation dialog displays the new key:
+
+![Confirmation after creating a key](../../../../public/assets/claude-desktop-cn/08-apikey-created.png)
+
+<Callout type="warn" title="API key safety">
+  Copy the key and store it securely. If a provider lets you reveal or copy full keys from a list, ask how it stores them. A stolen key can generate charges that are difficult to dispute.
+</Callout>
+
+In **Wallet Management** in the left sidebar, choose a plan and subscribe. The following screenshot shows the author's usage:
+
+![Usage chart](../../../../public/assets/claude-desktop-cn/09-usage-chart.png)
+
+## 4. Use CoWork
+
+**CoWork brings an agent workflow to non-coding tasks.** Describe an outcome; it can plan steps, run sub-agents in parallel, and write results to folders you've authorized from an isolated local VM.
+
+![CoWork sidebar](../../../../public/assets/claude-desktop-cn/10-cowork-sidebar.png)
+
+### New Task
+
+Use this for a one-off task. Describe the result rather than the steps. Claude can plan, delegate, read and write authorized files, and use configured connectors such as Gmail, Slack, Notion, or Google Drive. `AskUserQuestion` lets it ask for missing information.
+
+Examples: sort and bulk-rename downloads by date and type; transcribe a folder of meeting recordings and summarize them; analyze CSV files and produce a report with charts.
+
+### Projects
+
+Keep related conversations, files, preferences, and outputs in a persistent workspace. Upload documents, code snippets, and specifications for shared reference. Files such as `_MANIFEST.md` (authoritative sources and archives to skip), `about-me.md`, and `brand-voice.md` can give future tasks consistent context. Use one Project for long-running work such as documenting a system or reviewing billing rules.
+
+### Schedule
+
+Enter `/schedule` in a CoWork task or choose **Scheduled** in the sidebar and set a frequency. Tasks run locally, not in the cloud: keep the computer awake, the lid open if required, and Claude Desktop running.
+
+Examples: summarize yesterday's Git commits at 9 a.m.; generate a team slide deck or spreadsheet every Friday; send an 8 a.m. briefing with email, calendar events, and outstanding tasks to email or Slack.
+
+### Live Artifacts
+
+Use an interactive, updating deliverable instead of leaving results in chat. Artifacts may be reports, HTML pages, charts, or spreadsheets. A live artifact can also display progress during regular or scheduled tasks. It can be reused, refined, and shared.
+
+Examples: track transcription progress; build a research board that archives literature and creates cards; make a dashboard that refreshes daily with scheduled outputs.
+
+### Customize
+
+Manage plugins, skills, and connectors together. Plugins bundle domain-specific skills, connectors, slash commands, and sub-agents for roles such as engineering, design, operations, sales, finance, or legal. The guide lists around ten prebuilt Anthropic plugins. Enterprises can host a private marketplace, pull sources from an internal GitHub repository, and control what employees can install. Individuals can create plugins with the Claude Code wizard.
+
+## 5. Use Claude Code
+
+**Code mode is a graphical workspace for the Claude Code CLI.** It uses the same `CLAUDE.md`, rules, commands, skills, agents, and hooks, and adds a visual diff, embedded browser preview, and draggable panels.
+
+![Code mode](../../../../public/assets/claude-desktop-cn/11-code-mode.png)
+
+Select your project folder and describe the work. The example shows the `classic` project on the `toMain` branch with `Claude-opus-4-8` selected. You can use a worktree for concurrent tasks and pick an `Extra` setting to trade speed for more thinking.
+
+### CoWork versus Code
+
+| Aspect | CoWork | Code |
+| --- | --- | --- |
+| Environment | Isolated sandbox | Runs directly on your computer; cloud and SSH are also options |
+| Permissions | Limited to granted files and tools | Can use the operating system, terminal, and Git |
+| Configuration | Its own skills | Shares skills and settings with the Claude Code CLI |
+| Typical use | Office and productivity tasks | Coding, commands, and the development workflow |
+
+### What Code mode offers
+
+- **Separate sessions:** Independent history and project directories; Git isolation for concurrent work through worktrees.
+- **Visual diff:** Review the files and changes before merging without leaving the app.
+- **App preview:** Claude can start a dev server and test the app in the embedded browser, including screenshots, clicks, and forms.
+- **Built-in terminal and editor:** Run commands and edit code in the app.
+- **Permission modes:** Decide when to approve edits, commands, and tool use.
+- **Flexible panels:** Arrange chat, diff, preview, terminal, and editor by dragging.
+
+### Choose a permission mode
+
+![Claude Code permission modes](../../../../public/assets/claude-desktop-cn/12-permission-modes.png)
+
+#### 1. Ask Permissions
+
+Approve file edits, commands, and tool calls before they run. This gives the most oversight but interrupts more often. Use it for sensitive authentication, billing, or production code, unfamiliar projects, or new skills and agents.
+
+#### 2. Accept Edits
+
+Accept file edits automatically, while generally still requiring approval for higher-risk actions such as commands. It works well for routine feature work after reviewing a plan. Review the changes together in the diff.
+
+#### 3. Plan Mode
+
+Claude researches and reads code without editing files or running commands with side effects. It can consult sub-agents. Use it to review a large refactor, investigate an unfamiliar repository, or diagnose a bug. A common workflow is **Plan Mode → approve the plan → Accept Edits**.
+
+#### 4. Bypass Permissions
+
+This skips approvals for edits, commands, and tools. Use it only for trusted, low-risk work in a disposable, isolated environment. Don't enable it on a machine or an environment with access to production systems, databases, or containers that matter.
+
+### CLAUDE.md: persistent project instructions
+
+Put this Markdown file at the root of the project; each new conversation loads it automatically. Describe enduring facts such as the stack, conventions, layout, test commands, and directories to leave alone.
+
+```markdown
+# 项目:AI 代理网关
+## 技术栈
+- 后端:Go + PostgreSQL
+- 提交:Conventional Commits
+## 约定
+- 用中文交流
+- 高频写入表禁止加外键,走联合唯一索引
+- 改动 router 鉴权逻辑前必须先说明影响面
+```
+
+### Worktrees for parallel development
+
+#### What a worktree is
+
+`git worktree` checks out branches from the same repository into separate directories. You don't have to stash or commit work just to switch branches in a shared folder.
+
+#### Why Code mode uses worktrees
+
+Separate sessions can change different branches without touching each other's working files. For example, one can add billing on `feature-A` while another fixes streaming on `fix-B`. You can also discard an experimental worktree and branch without changing the main branch.
+
+#### Typical uses
+
+Keep regular work in the main directory, and put a large experiment such as an AST refactor in an independent worktree. Give concurrent tasks separate worktrees. A worktree isolates Git state, not system privileges; use a disposable sandbox if you also need to isolate commands or credentials.
+
+### Putting it together
+
+1. **Unfamiliar or complex work:** Start in `Plan Mode` and review the proposal.
+2. **Sensitive changes:** Use `Ask Permissions` for billing, authentication, or production settings.
+3. **Routine iteration:** Use `Accept Edits` and review the diff.
+4. **Parallel work or risky experiments:** Use separate worktrees and consider `Bypass Permissions` only in a suitably isolated environment.
+
+Grant less autonomy when mistakes are costly or difficult to undo. Grant more only when the environment is genuinely disposable.

@@ -1,0 +1,146 @@
+---
+title: 中国本土でサードパーティの API キーを使って Claude Code を設定する
+description: Node.js のインストール、AI 灵动の API キー作成、macOS または Windows での Claude Code の設定と動作確認を解説します。
+---
+
+中国本土ではネットワークや購読の支払いが原因で Claude Code を利用しにくい場合があります。ここではサードパーティのサービスで設定する方法を説明します。
+
+## 1. Claude Code をインストールする
+
+macOS、Windows ともに **Node.js v18 以降**が必要です。LTS 版を推奨します。インストール後、Node.js と npm のバージョンを確認します。
+
+```bash
+node --version   # 应输出 v18.x.x 或更高
+npm --version
+```
+
+Claude Code をグローバルにインストールします。
+
+```bash
+npm install -g @anthropic-ai/claude-code
+# 国内网络慢可加镜像源：--registry=https://registry.npmmirror.com/
+```
+
+インストール結果を確認します。
+
+```bash
+claude --version
+```
+
+## 2. 設定の仕組みを理解する
+
+Claude Code は次の環境変数でリクエストの送信先と使用するキーを決めます。
+
+| 変数 | 値 |
+| --- | --- |
+| `ANTHROPIC_BASE_URL` | https://ailindo.com |
+| `ANTHROPIC_AUTH_TOKEN` | AI 灵动の API キー |
+
+## 3. API キーを作成する
+
+ここでは [AI 灵动](https://ailindo.com/) を使います。原文では、Opus 4.8、GPT-5.5、DeepSeek、GLM などが公式料金の約 1 割で使えると紹介しています。キーを取得済みならこの節は不要です。設定に困ったときはサービスのサポートにお問い合わせください。
+
+<Callout type="info">
+  購入前にサービスを比較してください。一部のコーディングプランでは海外の主要モデルを使えず、機能に対して高額だったり、十分なサポートを受けられなかったりします。小規模な API 中継では、突然のサービス停止、無断でのモデル差し替え、誤請求、キーの漏えい、不透明な決済にも注意が必要です。料金だけでなく、安定性、モデル更新、技術サポートも比較するとよいでしょう。
+</Callout>
+
+### 3.1 登録する
+
+[公式サイト](https://ailindo.com/)でアカウントを作成します。
+
+### 3.2 キーを作成する
+
+「**コンソール → API キー管理 → API キーを追加**」の順に開きます。
+
+![API キーを作成する](../../../../public/assets/claude-code-china/create-apikey.png)
+
+「**新しい API キーを作成**」のパネルに名前を入力し、他の項目は既定値のまま「**送信**」をクリックします。
+
+![新しい API キーの作成パネル](../../../../public/assets/claude-code-china/apikey-sidebar.png)
+
+<Callout type="warn" title="キーの表示は一度だけです。安全に保管してください">
+  確認画面からキーをコピーし、安全に保管してください。他のサービスで一覧から完全なキーを再表示できる場合、どのように保護されているか確認してください。漏えいしたキーが不正に使用され、請求が発生するおそれがあります。
+</Callout>
+
+![キーが一度だけ表示される確認画面](../../../../public/assets/claude-code-china/apikey-created.png)
+
+左側の「**ウォレット管理**」で適切なプランを選んで購読します。
+
+## 4. Claude Code を設定する
+
+### macOS
+
+`~/.claude/settings.json` があれば、そのファイルを編集します。なければ「ターミナル」を開いて次を実行します。
+
+```bash
+mkdir -p ~/.claude
+nano ~/.claude/settings.json
+```
+
+以下を貼り付け、サンプルのキーを自分の API キーに置き換えます。
+
+```json
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "sk-REPLACE_WITH_YOUR_API_KEY",
+    "ANTHROPIC_BASE_URL": "https://ailindo.com"
+  }
+}
+```
+
+nano で `Ctrl + O` を押して保存し、`Enter` で確定して `Ctrl + X` で終了します。書き込んだ内容を確認します。
+
+```bash
+cat ~/.claude/settings.json
+```
+
+<Callout type="info">
+  シェル環境変数よりも `~/.claude/settings.json` の値が優先されます。このファイルで設定を管理することをおすすめします。
+</Callout>
+
+### Windows
+
+設定ファイルは `C:\Users\ユーザー名\.claude\settings.json` にあります。次のスクリプト内のサンプルキーを自分のキーに置き換え、PowerShell に貼り付けて Enter キーを押します。
+
+```powershell
+$dir = Join-Path $env:USERPROFILE ".claude"
+$settingsFile = Join-Path $dir "settings.json"
+New-Item -ItemType Directory -Path $dir -Force | Out-Null
+
+$settingsJson = @'
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "sk-REPLACE_WITH_YOUR_API_KEY",
+    "ANTHROPIC_BASE_URL": "https://ailindo.com"
+  }
+}
+'@
+[System.IO.File]::WriteAllText($settingsFile, $settingsJson, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "配置完成"
+```
+
+<Callout type="warn">
+  読み込みエラーを防ぐため、BOM なしの UTF-8 で保存してください。上のスクリプトはこの形式で保存します。
+</Callout>
+
+書き込んだ内容を確認します。
+
+```powershell
+Get-Content "$env:USERPROFILE\.claude\settings.json"
+```
+
+## 5. Claude Code の動作を確認する
+
+プロジェクトのディレクトリでターミナルを開き、次を実行します。
+
+```bash
+claude
+```
+
+初回起動時は次のような画面が表示されます。
+
+![Claude Code の初回起動画面](../../../../public/assets/claude-code-china/claude-first-run.png)
+
+Enter キーを押して初期設定を進め、次の画面が表示されれば入力を開始できます。
+
+![Claude Code の入力画面](../../../../public/assets/claude-code-china/claude-ready.jpeg)

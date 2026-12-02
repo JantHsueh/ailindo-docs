@@ -1,0 +1,11 @@
+{
+  "title": "Recent AI News",
+  "icon": "Newspaper",
+  "defaultOpen": true,
+  "pages": [
+    "index",
+    "ai-riemann-hypothesis",
+    "ai-rsa-1024",
+    "gemini-rsi-singularity"
+  ]
+}

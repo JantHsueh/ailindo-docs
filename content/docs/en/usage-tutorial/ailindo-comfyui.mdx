@@ -1,0 +1,68 @@
+---
+title: 'ComfyUI walkthrough: text-to-image, text-to-video, and image editing'
+description: Install ComfyUI through AI Lingdong Desktop and follow screenshots to generate images and videos or edit existing images with preset workflows.
+---
+
+When you install ComfyUI through AI Lingdong, you can start with preset workflows instead of wiring up nodes from scratch. This guide covers installation and three common workflows.
+
+## 1. Install and open ComfyUI
+
+### 1.1 Download and install
+
+1. Download and install AI Lingdong Desktop from the [download page](https://ailindo.com/software).
+2. In AI Lingdong, choose **AI Tools** in the left sidebar, find ComfyUI, and click **Install ComfyUI**.
+
+![Installing ComfyUI from the AI Tools page](../../../../public/assets/ailindo-comfyui/install-comfyui.png)
+
+<Callout type="info" title="Installation tip">
+  The installation package is large, so keep your connection stable. Retry if the installation fails, or contact support through the [AI Lingdong homepage](https://ailindo.com/) if it still fails.
+</Callout>
+
+### 1.2 Open ComfyUI and explore the interface
+
+After installation, click **Open** on the ComfyUI card. ComfyUI opens in your browser.
+
+![ComfyUI interface showing the workflow list on the left and the canvas on the right](../../../../public/assets/ailindo-comfyui/comfyui-interface.png)
+
+1. **Workflow list:** Choose text-to-image, text-to-video, or image editing.
+2. **Canvas:** Inspect the selected workflow, enter prompts and parameters in its nodes, and see the results.
+
+## 2. Text-to-image
+
+Follow the numbers in the screenshot:
+
+![Choosing a text-to-image workflow, entering a prompt, and viewing the output](../../../../public/assets/ailindo-comfyui/text-to-image.png)
+
+1. Click the **Workflows** icon in the left toolbar to open the workflow list.
+2. Choose **Text to Image (GPT-Image-2.5)**.
+3. Enter a prompt describing the subject, scene, and style in the image generation node. For example: an orange cat wearing a tie in front of a bookstore, warm lighting, cartoon style.
+4. Click **Run** in the upper right of the canvas.
+5. Check the **Save Image** node. If needed, revise the prompt from step 3 and run again.
+
+## 3. Text-to-video
+
+Follow the numbers in the screenshot:
+
+![Choosing a Seedance model and setting a video prompt and parameters](../../../../public/assets/ailindo-comfyui/text-to-video.png)
+
+1. Click the **Workflows** icon in the left toolbar.
+2. Choose **Text to Video** (Seedance 2.0 is shown).
+3. Configure the video generation node:
+   - **a. Model:** Select a Seedance model from the drop-down menu.
+   - **b. Prompt:** Describe the subject, action, and shot. For example: a cat chases a butterfly through the woods; the camera tracks it slowly, in a realistic cinematic style.
+   - **c. Parameters:** Set the resolution, aspect ratio, duration, and whether to generate audio. If the prompt and node parameters conflict, the node parameters take precedence.
+4. Click **Run** in the upper right of the canvas.
+5. Check the **Save Video** node. If needed, revise the prompt or settings from step 3 and run again.
+
+## 4. Image-to-image editing
+
+Follow the numbers in the screenshot:
+
+![Uploading an image, describing edits, and running the image editing workflow](../../../../public/assets/ailindo-comfyui/image-editing.png)
+
+1. Click the **Workflows** icon in the left toolbar.
+2. Choose **Image Editing (GPT-Image-2.5)**.
+3. Choose the original image in the **Load Image** node.
+4. In the image generation node, describe what should change and what should stay. For example: make the background blue and add small cartoon flowers, but keep the cat's pose and clothes.
+5. Click **Run** in the upper right of the canvas.
+6. Check the **Save Image** node. If needed, revise the instructions from step 4 and run again.

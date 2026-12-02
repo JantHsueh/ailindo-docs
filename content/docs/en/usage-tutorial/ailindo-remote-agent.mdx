@@ -1,0 +1,80 @@
+---
+title: Control Claude, ChatGPT, and Codex Remotely via WeChat, WeCom, Feishu, or QQ
+description: Use the AI Lingdong bot to send chat messages to AI agents running on your computer and complete local tasks remotely.
+---
+
+Many AI agents run on your computer. You don't have to stay at the keyboard while an agent processes a batch of files, makes a quick edit, or works on a long task. With the **AI Lingdong bot**, you can send a task from your phone over WeChat, WeCom, Feishu, or QQ. AI Lingdong forwards the message to the local agent and the bot sends you the result. This guide uses a personal WeChat account as an example.
+
+## 1. Install the bot service
+
+Open AI Lingdong and choose **Bots** on the left. On your first visit, click **Install** under **Install bot service**. The service receives messages and passes them to the local tool.
+
+![Installing the bot service](../../../../public/assets/ailindo-robot/01-install.png)
+
+## 2. Create a project
+
+Click **New Project**. A project ties an AI tool to a working directory, permissions, and a model. Fill in the project name, pick the tool and folder, then click **Next**.
+
+![Creating a project](../../../../public/assets/ailindo-robot/02-new-project.png)
+
+### What the fields mean
+
+- **Project name:** Use a name you can easily recognize.
+- **AI tool:** Select the local agent that will process messages, such as Claude Code, ChatGPT, or Codex.
+- **Working directory:** Choose the folder containing your code or files. The agent reads files, runs commands, and makes changes there.
+- **Permission mode:** Start with the default if you're not sure, and review the scope before running remote tasks.
+- **Model:** Leave it blank to use the tool's default model.
+
+## 3. Select a messaging platform
+
+Supported platforms include personal WeChat, WeCom, Feishu/Lark, QQ, DingTalk, Telegram, Discord, and Slack. Choose **Personal WeChat** for this example. Binding options vary by platform; follow the instructions on screen.
+
+![Selecting a messaging platform](../../../../public/assets/ailindo-robot/03-select-im.png)
+
+## 4. Scan the WeChat QR code
+
+On the QR-code setup page, open WeChat's scanner on your phone, scan the code, and confirm in WeChat. The first account to scan is usually the one allowed to use the bot by default. You can change it in advanced settings.
+
+![Scanning the QR code with WeChat](../../../../public/assets/ailindo-robot/04-wechat-scan.png)
+
+> The QR code and token are only for linking the bot. Don't share them.
+
+## 5. Save the bot configuration
+
+Check the project, platform, and account and click **Save** at the bottom right. If you chose manual entry, enter the platform token before saving. QR-code setup usually fills in the required values automatically.
+
+![Saving the bot configuration](../../../../public/assets/ailindo-robot/05-save.png)
+
+## 6. Start using the bot
+
+The new bot appears under **Bots**. A **Connected** label or green status means it is ready. The page also shows the project, AI tool, working directory, connection status, and message log.
+
+![Connected bot on the Bots page](../../../../public/assets/ailindo-robot/06-created.png)
+
+Send a message to the bot in WeChat. For example:
+
+```text
+Read this project's README and tell me what technologies it uses.
+```
+
+1. WeChat delivers the message to the bot.
+2. AI Lingdong forwards it to the agent on your computer.
+3. The agent reads the files and works in the selected directory.
+4. The bot sends the result back to WeChat.
+
+You can also request code edits, file organization, or project analysis and receive the result on your phone.
+
+## 7. Review message history
+
+On the **Bots** page, select a bot to see your messages and the AI's replies. Use the history to confirm a task completed or pick up where you left off.
+
+## Use other platforms
+
+For WeCom, Feishu, QQ, or another platform, install the service and create a project in the same way. Select the platform, scan the QR code or enter its token as instructed, save, and send the bot a task from that platform.
+
+## Recommended precautions
+
+- Leave the computer on and keep AI Lingdong and the bot service running.
+- Verify the working directory selected for the project before sending tasks.
+- Link only trusted accounts and never share the QR code or token.
+- For file deletion, production changes, or sensitive commands, choose stricter permissions and confirm the action at the computer first.
